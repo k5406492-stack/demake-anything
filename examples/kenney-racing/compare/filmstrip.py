@@ -15,6 +15,6 @@ def save(name, frames, ms, **how):
     frames[0].save(MEDIA / name, save_all=True, append_images=frames[1:], duration=ms, loop=0, **how); print(name, len(frames), "frames", round((MEDIA / name).stat().st_size / 1e6, 1), "MB")
 if __name__ == "__main__":
     MEDIA.mkdir(exist_ok=True)
-    for name, t in STILLS.items(): original(t, "still").save(MEDIA / f"{name}-original.png", optimize=True); gba(t, 3).save(MEDIA / f"{name}-gba.png", optimize=True)
+    for name, t in STILLS.items(): original(t, "still").resize((720, 480), Image.LANCZOS).save(MEDIA / f"{name}-original.png", optimize=True); gba(t, 3).save(MEDIA / f"{name}-gba.png", optimize=True)
     save("racing.webp", [gba(t, 3) for t in range(4, 800, 2)], 33, lossless=True, quality=60, method=3)
     save("side-by-side.webp", [pair(t) for t in range(4, 800, 4)], 67, quality=82, method=3)
