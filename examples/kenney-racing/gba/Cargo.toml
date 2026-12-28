@@ -1,3 +1,5 @@
+cargo-features = ["trim-paths"]
+
 [package]
 name = "kenney_racing"
 version = "0.1.0"
@@ -17,6 +19,8 @@ debug = true
 opt-level = 3
 
 [profile.release]
+# Keeps your folder names out of the crash messages inside the ROM.
+trim-paths = "all"
 opt-level = 3
 lto = "fat"
 debug = true

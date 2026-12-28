@@ -1,4 +1,5 @@
 [unstable]
+trim-paths = true
 build-std = ["core", "alloc"]
 build-std-features = ["compiler-builtins-mem"]
 

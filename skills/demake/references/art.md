@@ -8,7 +8,7 @@ Keep every step in a script. You will rerun them many times.
 2. Swap its camera for a flat (orthographic) one at the same angle. Now one picture scrolls without bending.
 3. Render at four times the size in pieces, then shrink. That gives clean edges.
 4. Compare a few colours with the real game: ground, road, walls. If they differ, you missed something. Sky light and haze are the usual ones.
-5. `gfx.build()` turns the picture into tiles and palettes. View the result, not only the source.
+5. `gfx.build()` turns the picture into tiles and palettes. View the result, not only the source. Square patches in flat areas mean neighbouring tiles use slightly different colours: lower `shared`.
 
 **Things that cover the player.** Render the distance to the camera twice: once for the scenery, once for the space the player can be in. Pixels where scenery is nearer go on a second layer above the sprites.
 

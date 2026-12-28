@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demake Anything</title>
+<meta name="description" content="Give your AI agent a game. Get back a Game Boy Advance version, with proof that it plays like the original.">
+<meta property="og:title" content="Demake Anything"><meta property="og:description" content="Give your AI agent a game. Get back a Game Boy Advance version, with proof that it plays like the original.">
+<meta property="og:image" content="https://k5406492-stack.github.io/demake-anything/card.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css"><link rel="icon" href="icon.png">
+</head>
+<body>
+<div class="wrap">
+<header><a href="./"><img src="wordmark.svg" alt="Demake Anything"></a><a href="https://github.com/k5406492-stack/demake-anything">Source on GitHub</a></header>
+<main>
+	<h1>Give your AI agent a game. Get back a Game Boy Advance version.</h1>
+	<p class="lead">It also hands you proof that the small version plays like the big one. Both games below get the same key presses.</p>
+	<figure class="film"><img src="side-by-side.webp" width="968" height="392" alt="One lap in the original racing game and in the Game Boy Advance version, side by side. The truck takes the same line in both."></figure>
+	<div class="row"><a class="btn main" href="play.html?game=racing">Play Racing</a><a class="btn" href="play.html?game=2048">Play 2048</a></div>
+
+	<section>
+		<h2>Add it to your agent</h2>
+		<p>In Claude Code:</p>
+		<pre>/plugin marketplace add k5406492-stack/demake-anything
+/plugin install demake@demake-anything</pre>
+		<p>In any other agent that reads skills, copy the <a href="https://github.com/k5406492-stack/demake-anything/tree/main/skills/demake">skills/demake</a> folder into its skills folder. Then ask:</p>
+		<pre>Demake this game for the Game Boy Advance: &lt;link or folder&gt;</pre>
+	</section>
+
+	<section>
+		<h2>How close is it?</h2>
+		<p>The finished game runs in an emulator while the original's own code gets the same keys. For Racing, that was ten drives of one minute each.</p>
+		<div class="table"><table>
+			<tr><th>Measured</th><th>Result</th><th>For scale</th></tr>
+			<tr><td>Late frames</td><td>0 of 36,000</td><td>60 frames a second throughout</td></tr>
+			<tr><td>Largest speed difference</td><td>0.0004</td><td>Full speed is 1.5</td></tr>
+			<tr><td>Largest heading difference</td><td>0.1 degrees</td><td>After a minute of steering</td></tr>
+			<tr><td>Average distance between the two paths</td><td>0.98 units</td><td>The truck is 1.4 long. The original strays 0.56 from itself if you press the keys up to 1/20 second late</td></tr>
+			<!--2048-->
+		</table></div>
+		<p>The paths are close, not identical. Each wall hit magnifies tiny differences, in the original too. <a href="https://github.com/k5406492-stack/demake-anything/tree/main/examples/kenney-racing">See every drive and run the test yourself.</a></p>
+	</section>
+
+	<section>
+		<h2>What the agent does</h2>
+		<ol>
+			<li>Reads the game and checks the licence of every kind of file.</li>
+			<li>Shows you what it will keep, fake and drop, and waits for your yes.</li>
+			<li>Rebuilds the rules in whole numbers and tests them against the original on your computer.</li>
+			<li>Turns the art and sound into what the hardware can show.</li>
+			<li>Builds the game, plays it unattended, and looks at its own screenshots.</li>
+			<li>Runs the finished game against the original and gives you the numbers.</li>
+		</ol>
+		<p>Use it on your own games and on open ones. It stops if a game's code or art is not free to reuse.</p>
+	</section>
+</main>
+<footer>
+	<p>Racing uses <a href="https://kenney.nl">Kenney's</a> free art and is measured against <a href="https://github.com/mrdoob/Starter-Kit-Racing">mrdoob's three.js version</a>. 2048 is by <a href="https://github.com/gabrielecirulli/2048">Gabriele Cirulli</a>. Games are built with <a href="https://agbrs.dev">agb</a> and run here in <a href="https://mgba.io">mGBA</a>.</p>
+	<p>Not connected with or endorsed by Nintendo. Game Boy Advance is a trademark of Nintendo.</p>
+</footer>
+</div>
+</body>
+</html>

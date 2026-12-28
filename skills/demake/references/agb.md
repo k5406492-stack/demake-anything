@@ -4,7 +4,7 @@ The template pins agb 0.25.0 and the matching nightly compiler. Leave both alone
 
 ## Traps
 
-- **"Ran out of video RAM for tiles".** `InfiniteScrolledMap` keeps old tiles loaded off screen: up to 32 x 32 squares, not just the 31 x 21 you see. If most of your tiles differ, write your own scroller that sets squares to `TileSetting::BLANK` as they leave. The racing example's `scroll.rs` is one to copy. It also loads spare rows early, so a row and a column never load in the same frame.
+- **"Ran out of video RAM for tiles".** `InfiniteScrolledMap` keeps old tiles loaded off screen: up to 32 x 32 squares, not just the 31 x 21 you see. If most of your tiles differ, write your own scroller that sets squares to `TileSetting::BLANK` as they leave. `templates/extras/scroll.rs` is one to copy. It also loads spare rows early, so a row and a column never load in the same frame.
 - **256-colour tiles** use twice the memory. Prefer 16-colour tiles with 15 shared palettes: `gfx.build()` splits any picture that way.
 - **Sound at exactly 1.5 speed crashes** in agb 0.25.0 (fixed later). Nudge the speed to 1.51.
 - **Sprites with transparency** blend with the backgrounds behind them, never with other sprites. The first sprite shown is on top, so show solid ones first.
@@ -26,7 +26,7 @@ background.set_tile(vec2(x, y), &LAND, TileSetting::new(number, TileEffect::new(
 
 Measure before changing anything: note `lines()` after each stage of the frame.
 
-- Move the hottest functions to fast memory. For heavy maths this is about three times quicker:
+- Move the hottest functions to fast memory. In the racing example this cut the driving code's time by almost half:
   ```rust
   #[cfg_attr(target_arch = "arm", unsafe(link_section = ".iwram.sim"), instruction_set(arm::a32))]
   #[inline(never)]

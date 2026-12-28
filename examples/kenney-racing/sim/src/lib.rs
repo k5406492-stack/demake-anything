@@ -174,7 +174,7 @@ impl Car {
         hit
     }
 
-    // On the GBA, run from fast memory in the 32-bit instruction set: about three times quicker.
+    // On the GBA, run from fast memory in the 32-bit instruction set, which is much quicker.
     #[cfg_attr(target_arch = "arm", unsafe(link_section = ".iwram.sim"), instruction_set(arm::a32))]
     #[inline(never)]
     fn roll_ball(&mut self) -> i32 {

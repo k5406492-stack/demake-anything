@@ -86,7 +86,7 @@ impl Sound {
         }
         let cut = self.wait > 14;
         self.load += mul((if cut { 0 } else { load }) - self.load, q(0.24));
-        let want = if on { q(0.09) + mul(speed + load / 2, q(0.26)) } else { 0 };
+        let want = if on { q(0.12) + mul(speed + load / 2, q(0.37)) } else { 0 };
         self.level += mul(want - self.level, q(0.19));
 
         // Blend three recordings of the original's engine synth, each sped up or down to the revs.
@@ -98,7 +98,7 @@ impl Sound {
         Self::set(mixer, &self.engine[2], mul(self.level, ONE - self.load) * 3 / 4, real * (ONE / 2200));
 
         let drift = car.drift();
-        let want = if on && drift > ONE / 2 { q(0.1) + mul((drift - ONE / 2).min(ONE * 3 / 2), q(0.2)) } else { 0 };
+        let want = if on && drift > ONE / 2 { q(0.14) + mul((drift - ONE / 2).min(ONE * 3 / 2), q(0.26)) } else { 0 };
         self.skid_level += mul(want - self.skid_level, q(0.28));
         self.skid_speed += (car.speed.abs().clamp(ONE, 3 * ONE) - self.skid_speed) / 10;
         Self::set(mixer, &self.skid, self.skid_level, self.skid_speed);
@@ -111,7 +111,7 @@ impl Sound {
                 let data = if v < q(2.5) { KNOCK } else { CRASH[self.hits & 1] };
                 self.hits += 1;
                 let mut c = SoundChannel::new(data);
-                c.volume(Num::<i16, 8>::from_raw(((v / 6).clamp(q(0.02), q(0.8)) >> 8) as i16))
+                c.volume(Num::<i16, 8>::from_raw(((v / 6).clamp(q(0.03), q(1.0)) >> 8) as i16))
                     .playback(Num::<u32, 8>::from_raw(230 + (car.tick % 52)));
                 mixer.play_sound(c);
             }

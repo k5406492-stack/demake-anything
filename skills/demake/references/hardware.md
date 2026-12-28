@@ -13,7 +13,7 @@
 | Sprites | 128, from 8 x 8 to 64 x 64 | 32 KB of pictures loaded at once; swap frames in as they are needed |
 | Sprite colours | 16 palettes of 15 colours | |
 | See-through | One blend level for everything | Shadows, smoke and glass share it |
-| Sound | Two 8-bit channels, mixed in software | About 5 of the 228 lines for each playing sound at 18 kHz |
+| Sound | Two 8-bit channels, mixed in software | About 4 of the 228 lines for each playing sound at 18 kHz |
 
 The screen draws 160 lines, then rests for 68. Those 228 lines are the clock for a frame: `lines()` in the template says how many your work used.
 

@@ -1,0 +1,8 @@
+{
+  "name": "demake-anything",
+  "owner": { "name": "k5406492-stack" },
+  "metadata": { "description": "Give your AI agent a game. Get back a Game Boy Advance version." },
+  "plugins": [
+    { "name": "demake", "source": "./", "description": "Turn an existing game into a Game Boy Advance game, with measured proof that it plays like the original." }
+  ]
+}

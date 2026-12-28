@@ -22,10 +22,18 @@ def kmeans(px, k, rounds, rng, start=None):
             err = ((px - c[i]) ** 2).sum(-1); c[lost] = px[np.argsort(err)[-len(lost):]]
     return c
 
-def build(rgb, palettes=15, rounds=8, seed=1):
-    """Returns (palettes [P,15,3] in 0-31, palette number per tile, colour index 1-15 per pixel as [tiles,64])."""
-    rng = np.random.default_rng(seed); h, w, _ = rgb.shape
-    t = to15(rgb).reshape(h // 8, 8, w // 8, 8, 3).swapaxes(1, 2).reshape(-1, 64, 3).astype(np.float32) * WEIGHT
+def shared_colours(rgb, count):
+    """The picture redrawn in `count` colours, so that one surface is the same colour in every tile it crosses."""
+    from PIL import Image
+    q = Image.fromarray(np.asarray(rgb, np.uint8)).quantize(count, method=Image.Quantize.MEDIANCUT, kmeans=3, dither=Image.Dither.NONE).convert("RGB")
+    return to15(np.asarray(q))
+
+def build(rgb, palettes=15, rounds=8, seed=1, shared=96):
+    """Returns (palettes [P,15,3] in 0-31, palette number per tile, colour index 1-15 per pixel as [tiles,64]).
+    All palettes pick from `shared` colours, or flat areas would show square patches where palettes change."""
+    rng = np.random.default_rng(seed); h, w, _ = rgb.shape; flat = shared_colours(rgb, shared)
+    t = flat.reshape(h // 8, 8, w // 8, 8, 3).swapaxes(1, 2).reshape(-1, 64, 3).astype(np.float32) * WEIGHT
+    allowed = np.unique(flat.reshape(-1, 3), axis=0).astype(np.float32) * WEIGHT
     # Start by grouping tiles whose average colour and spread are alike.
     feat = np.concatenate([t.mean(1), t.std(1), np.quantile(t, .9, axis=1), np.quantile(t, .1, axis=1)], 1)
     g = feat[rng.choice(len(feat), palettes, replace=False)]
@@ -39,7 +47,14 @@ def build(rgb, palettes=15, rounds=8, seed=1):
             rng = np.random.default_rng(picks[p]); px = t[own == p].reshape(-1, 3)
             if not len(px): px = t[rng.integers(len(t))]
             if len(px) > 6000: px = px[rng.choice(len(px), 6000, replace=False)]
-            return kmeans(px, 15, 6 if r else 12, rng, pal[p] if r else None)
+            c = kmeans(px, 15, 6 if r else 12, rng, pal[p] if r else None)
+            # Snap to shared colours; give any slot this wastes to the shared colour the tiles miss most.
+            c = np.unique(allowed[((c[:, None] - allowed[None]) ** 2).sum(-1).argmin(1)], axis=0)
+            while len(c) < 15:
+                miss = ((px[:, None] - c[None]) ** 2).sum(-1).min(1)
+                if miss.max() == 0: break
+                u, inv = np.unique(px, axis=0, return_inverse=True); c = np.concatenate([c, u[np.bincount(inv.ravel(), miss).argmax()][None]])
+            return np.concatenate([c, np.repeat(c[:1], 15 - len(c), 0)])
         with ThreadPoolExecutor(8) as pool: pal = list(pool.map(refine, range(palettes)))
         miss = lambda q: np.concatenate([((c[:, :, None] - q[None, None]) ** 2).sum(-1).min(-1).sum(1) for c in np.array_split(t, 32)])
         with ThreadPoolExecutor(8) as pool: err = np.stack(list(pool.map(miss, pal)), 1)

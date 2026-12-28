@@ -16,6 +16,8 @@ def convert(elf, out, title="DEMAKE", code="ZDMK"):
             start = load - 0x08000000; rom.extend(b"\xff" * (start + length - len(rom))); rom[start:start + length] = b[offset:offset + length]
     rom[0xA0:0xAC] = title.upper().encode()[:12].ljust(12, b"\0"); rom[0xAC:0xB0] = code.encode()[:4]; rom[0xB2] = 0x96
     rom[0xBD] = -(0x19 + sum(rom[0xA0:0xBD])) & 0xff
+    home = Path.home(); private = [w for w in (str(home), home.as_posix(), "/" + home.as_posix()[0].lower() + home.as_posix()[2:]) if len(w) > 5 and w.encode() in rom]
+    if private: raise SystemExit(f"Not written: the game contains your folder name ({private[0]}), from the compiler's crash messages.\nSet trim-paths as templates/gba does in Cargo.toml and .cargo/config.toml, then build again.")
     rom.extend(b"\xff" * (-len(rom) % 4)); Path(out).parent.mkdir(parents=True, exist_ok=True); Path(out).write_bytes(rom); return len(rom)
 
 if __name__ == "__main__":
