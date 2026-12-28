@@ -35,7 +35,9 @@ local function find()
   end
 end
 local function hex(s) return (s:gsub(".", function(c) return string.format("%%02x", c:byte()) end)) end
+-- The emulator may have run on before this script attached: restart so frame 1 is power-on.
 emu:setKeys(INPUT[0] or 0)
+emu:reset()
 callbacks:add("frame", function()
   n = n + 1
   if TELE then

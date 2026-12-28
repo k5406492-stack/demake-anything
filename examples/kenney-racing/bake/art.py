@@ -1,5 +1,5 @@
 """Turns the raw renders into GBA art: a map and foreground layer in shared 16-colour palettes, and 16-colour sprites."""
-import json, math
+import json, math, sys
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
@@ -14,8 +14,8 @@ def shrink(im, w, h, sharp=60):
 full = Image.new("RGB", (W, H))
 for f in RAW.glob("map_*_*.png"):
     x, y = map(int, f.stem.split("_")[1:]); i = Image.open(f).convert("RGB"); full.paste(shrink(i, i.width // 4, i.height // 4), (x, y))
-import tiles
-LAND, own, idx = tiles.build(np.asarray(full)); pal = LAND; P5 = lambda v: (v * 255 / 31).round().astype(np.uint8)
+sys.path.insert(0, str(HERE / "../../../skills/demake/tools")); import gfx
+LAND, own, idx = gfx.build(np.asarray(full)); pal = LAND; P5 = lambda v: (v * 255 / 31).round().astype(np.uint8)
 ground = P5(pal[own[:, None], idx - 1]).reshape(H // 8, W // 8, 8, 8, 3).swapaxes(1, 2).reshape(H, W, 3)
 Image.fromarray(ground).save(RAW / "map_gba.png")
 
@@ -28,7 +28,7 @@ front = (co < 119) & (sc < co - 0.02)
 # The arch casts no doubt: drop single stray pixels, keep the rest.
 n = sum(np.roll(np.roll(front, a, 0), b, 1).astype(int) for a in (-1, 0, 1) for b in (-1, 0, 1)); front &= n > 3
 cover = front.reshape(H // 8, 8, W // 8, 8).swapaxes(1, 2).reshape(-1, 64)
-sheet = tiles.TileSet(); EMPTY = 0xffff
+sheet = gfx.TileSet(); EMPTY = 0xffff
 g = np.array([sheet.add(i) for i in idx], np.uint16); f = np.array([sheet.add(np.where(c, i, 0).astype(np.uint8)) if c.any() else EMPTY for i, c in zip(idx, cover)], np.uint16)
 (OUT / "tiles.bin").write_bytes(sheet.data); (OUT / "map.bin").write_bytes(g.tobytes()); (OUT / "front.bin").write_bytes(f.tobytes()); (OUT / "colours.bin").write_bytes(own.astype(np.uint8).tobytes())
 
