@@ -1,14 +1,14 @@
 // Films the ORIGINAL, unmodified, with a scripted clock and keyboard: one 1/60 s tick at a time.
-// node compare/film.mjs keys.json outdir firstTick lastTick every
+// node compare/film.mjs keys.json outdir firstTick lastTick every [pixel scale]
 import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { ROOT, withPage } from '../bake/chrome.mjs';
-const [ keysFile, out, first, last, every ] = [ process.argv[ 2 ], process.argv[ 3 ], ...process.argv.slice( 4 ).map( Number ) ];
+const [ keysFile, out, first, last, every, scale = 1 ] = [ process.argv[ 2 ], process.argv[ 3 ], ...process.argv.slice( 4 ).map( Number ) ];
 const keys = JSON.parse( readFileSync( keysFile ) ); mkdirSync( out, { recursive: true } );
 const NM = path.join( ROOT, 'compare/node_modules' ), CDN = { 'https://cdn.jsdelivr.net/npm/three@0.185.1/': NM + '/three/', 'https://esm.sh/crashcat@0.0.3': NM + '/crashcat/dist/index.js', 'https://esm.sh/mathcat/': NM + '/mathcat/dist/' };
 const body = f => f.includes( 'crashcat/dist' ) ? readFileSync( f, 'utf8' ).replace( /from\s*(['"])mathcat\1/g, "from 'https://esm.sh/mathcat/index.js'" ) : readFileSync( f );
 await withPage( '/bake/blank.html', async page => {
-	await page.setViewport( { width: 480, height: 320, deviceScaleFactor: 1 } );
+	await page.setViewport( { width: 480, height: 320, deviceScaleFactor: scale } );
 	page.on( 'response', r => r.status() >= 400 && console.error( r.status(), r.url() ) );
 	await page.setRequestInterception( true );
 	page.on( 'request', q => { for ( const [ u, f ] of Object.entries( CDN ) ) if ( q.url().startsWith( u ) ) return q.respond( { contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: body( f.endsWith( '/' ) ? f + q.url().slice( u.length ) : f ) } ); q.continue(); } );

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Turn an existing game into a Game Boy Advance game, with measured proof that it plays like the original.",
   "author": { "name": "k5406492-stack", "url": "https://github.com/k5406492-stack" },
-  "homepage": "https://k5406492-stack.github.io/demake-anything/",
+  "homepage": "https://github.com/k5406492-stack/demake-anything",
   "repository": "https://github.com/k5406492-stack/demake-anything",
   "license": "MIT",
   "keywords": ["gba", "game-boy-advance", "demake", "porting", "games", "rust"]

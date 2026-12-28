@@ -4,7 +4,7 @@ The keys stop 150 frames before each picture and the original's animations are s
 Needs an input file from proof/rom.py.   python proof/beside.py INPUT NAME FRAME [FRAME ...]   Set CHROME to the browser."""
 import http.server, json, os, shutil, subprocess, sys, tempfile, threading
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageChops
 ROOT = Path(__file__).resolve().parent.parent; sys.path.insert(0, str(ROOT / "tools")); import gbarun
 keys, name, frames = sys.argv[1], sys.argv[2], [int(f) for f in sys.argv[3:]]
 chrome = os.environ.get("CHROME") or shutil.which("google-chrome") or shutil.which("chrome") or r"C:\Program Files\Google\Chrome\Application\chrome.exe"
@@ -14,6 +14,10 @@ for f in frames:
     if held: held[max(held) + 1] = 0
     rows[f] = gbarun.run(ROOT / "out/2048.gba", f + 1, work, keys=held, shots=[f], telemetry=True)[-1]
 state = {}
+def trim(im, edge=24):
+    """Cuts the page's empty border down to a thin edge."""
+    box = ImageChops.difference(im, Image.new("RGB", im.size, im.getpixel((0, 0)))).convert("L").point(lambda v: 255 * (v > 24)).getbbox()
+    return im.crop((max(box[0] - edge, 0), max(box[1] - edge, 0), min(box[2] + edge, im.width), min(box[3] + edge, im.height)))
 class Page(http.server.SimpleHTTPRequestHandler):
     def __init__(s, *a): super().__init__(*a, directory=str(ROOT / "ref"))
     def log_message(s, *a): pass
@@ -28,9 +32,9 @@ for f in frames:
     cells = [[{"position": {"x": x, "y": y}, "value": 2 ** e[x * 4 + y]} if e[x * 4 + y] else None for y in range(4)] for x in range(4)]
     state.update(bestScore=str(r[7]), gameState=json.dumps(dict(grid=dict(size=4, cells=cells), score=r[6], over=bool(r[8] & 1), won=bool(r[8] & 2), keepPlaying=bool(r[8] & 4))))
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
-        subprocess.run([chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={profile}", "--window-size=560,820", "--virtual-time-budget=15000", f"--screenshot={work / 'web.png'}", f"http://127.0.0.1:{server.server_port}/"], capture_output=True, timeout=50)
-    a, b = Image.open(work / "web.png").convert("RGB"), Image.open(work / f"f{f:05d}.png").convert("RGB").resize((960, 640), Image.NEAREST)
-    a = a.resize((round(a.width * 640 / a.height), 640), Image.LANCZOS); im = Image.new("RGB", (a.width + b.width + 10, 640)); im.paste(a, (0, 0)); im.paste(b, (a.width + 10, 0)); pairs.append(im)
-sheet = Image.new("RGB", (pairs[0].width, len(pairs) * 650 - 10))
-for i, p in enumerate(pairs): sheet.paste(p, (0, i * 650))
+        subprocess.run([chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={profile}", "--window-size=560,820", "--force-device-scale-factor=2", "--virtual-time-budget=15000", f"--screenshot={work / 'web.png'}", f"http://127.0.0.1:{server.server_port}/"], capture_output=True, timeout=50)
+    a, b = trim(Image.open(work / "web.png").convert("RGB")), Image.open(work / f"f{f:05d}.png").convert("RGB").resize((960, 640), Image.NEAREST)
+    a = a.resize((round(a.width * 640 / a.height), 640), Image.LANCZOS); im = Image.new("RGBA", (a.width + b.width + 16, 640)); im.paste(a, (0, 0)); im.paste(b, (a.width + 16, 0)); pairs.append(im)
+sheet = Image.new("RGBA", (max(p.width for p in pairs), len(pairs) * 656 - 16))
+for i, p in enumerate(pairs): sheet.paste(p, (0, i * 656))
 sheet.save(ROOT / "out" / name); print("wrote", ROOT.name + "/out/" + name)

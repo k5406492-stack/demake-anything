@@ -1,30 +1,20 @@
-"""Joins the two films side by side into docs/side-by-side.webp and .gif. Run film.mjs and gbarun.py --every 1 first."""
-import csv, json
-from concurrent.futures import ThreadPoolExecutor
+"""Makes the pictures in media/ from plain captures: nothing is drawn on them. Needs the two films first:
+node compare/film.mjs out/bot0.keys.json out/film 4 840 2;  node compare/film.mjs out/bot0.keys.json out/still 20 840 34 2
+gbarun.py with the same keys, --every 1, --telemetry out/filmg.csv and --out out/filmg"""
+import csv
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
-HERE = Path(__file__).parent; OUT = HERE / "../out"; DOCS = HERE / "../../../docs"
+from PIL import Image
+ROOT = Path(__file__).resolve().parent.parent; OUT, MEDIA = ROOT / "out", ROOT / "media"
 rows = [[int(v) for v in r] for r in list(csv.reader(open(OUT / "filmg.csv")))[1:]]; frame = {r[1]: r[0] for r in rows if r[12] == 1}
-keys = json.load(open(OUT / "bot0.keys.json"))
-def font(size, bold=True):
-    for n in (["segoeuib.ttf", "DejaVuSans-Bold.ttf", "Arial Bold.ttf"] if bold else ["segoeui.ttf", "DejaVuSans.ttf", "Arial.ttf"]):
-        try: return ImageFont.truetype(n, size)
-        except OSError: pass
-    return ImageFont.load_default(size)
-INK, BG, DIM, HOT = (244, 239, 226), (38, 39, 46), (170, 172, 184), (255, 206, 84)
-def panel(t):
-    s = Image.new("RGB", (968, 392), BG); d = ImageDraw.Draw(s)
-    d.text((2, 5), "Original", INK, font(18)); d.text((82, 8), "three.js in a browser", DIM, font(14, False)); d.text((490, 5), "Demake", INK, font(18)); d.text((564, 8), "Game Boy Advance, 240 x 160", DIM, font(14, False))
-    s.paste(Image.open(OUT / f"film/o{t:05d}.png").convert("RGB"), (0, 34)); s.paste(Image.open(OUT / f"filmg/f{frame[t]+1:05d}.png").convert("RGB").resize((480, 320), 0), (488, 34))
-    x, z = keys[t - 1]
-    d.text((334, 365), "Same keys:", DIM, font(14, False))
-    for i, (name, on) in enumerate((("left", x < 0), ("right", x > 0), ("gas", z > 0), ("brake", z < 0))):
-        d.rounded_rectangle((414 + i * 58, 363, 466 + i * 58, 385), 5, HOT if on else (56, 58, 67)); d.text((440 + i * 58, 374), name, BG if on else DIM, font(13), anchor="mm")
-    return s
-def make(step, size=None):
-    with ThreadPoolExecutor(8) as p: f = list(p.map(panel, range(4, 841, step)))
-    return [i.resize(size, Image.LANCZOS) for i in f] if size else f
+STILLS = {"start": 20, "corner": 428, "pits": 632}
+def gba(t, n): return Image.open(OUT / f"filmg/f{frame[t] + 1:05d}.png").convert("RGB").resize((240 * n, 160 * n), Image.NEAREST)
+def original(t, folder="film"): return Image.open(OUT / f"{folder}/o{t:05d}.png").convert("RGB")
+def pair(t):
+    im = Image.new("RGBA", (968, 320)); im.paste(original(t), (0, 0)); im.paste(gba(t, 2), (488, 0)); return im
+def save(name, frames, ms, **how):
+    frames[0].save(MEDIA / name, save_all=True, append_images=frames[1:], duration=ms, loop=0, **how); print(name, len(frames), "frames", round((MEDIA / name).stat().st_size / 1e6, 1), "MB")
 if __name__ == "__main__":
-    f = make(4); f[100].save(OUT / "strip.png"); f[0].save(DOCS / "side-by-side.webp", save_all=True, append_images=f[1:], duration=67, loop=0, quality=62, method=3)
-    g = [i.quantize(96, dither=Image.Dither.NONE) for i in make(6, (726, 294))]; g[0].save(DOCS / "side-by-side.gif", save_all=True, append_images=g[1:], duration=100, loop=0, optimize=False)
-    for n in ("webp", "gif"): print(n, round((DOCS / f"side-by-side.{n}").stat().st_size / 1e6, 1), "MB")
+    MEDIA.mkdir(exist_ok=True)
+    for name, t in STILLS.items(): original(t, "still").save(MEDIA / f"{name}-original.png", optimize=True); gba(t, 3).save(MEDIA / f"{name}-gba.png", optimize=True)
+    save("racing.webp", [gba(t, 3) for t in range(4, 800, 2)], 33, lossless=True, quality=60, method=3)
+    save("side-by-side.webp", [pair(t) for t in range(4, 800, 4)], 67, quality=82, method=3)

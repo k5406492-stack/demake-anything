@@ -1,8 +1,8 @@
 # Racing
 
-![The original and the demake, driven with the same keys](../../docs/side-by-side.webp)
+![The original on the left and the demake on the right, driven with the same keys](media/side-by-side.webp)
 
-A Game Boy Advance version of Kenney's Starter Kit Racing, measured against the three.js version. [Play it in your browser.](https://k5406492-stack.github.io/demake-anything/play.html?game=racing) The plan and cut list are in [DEMAKE.md](DEMAKE.md).
+A Game Boy Advance version of Kenney's Starter Kit Racing, measured against the three.js version. To play it, open [racing.gba](racing.gba) in an emulator. The plan and cut list are in [DEMAKE.md](DEMAKE.md).
 
 ## Proof
 
@@ -29,6 +29,6 @@ sh compare/fetch.sh                      # the original, at the measured commit
 python compare/prove.py                  # needs mGBA 0.11; set MGBA to its full path
 ```
 
-To remake the art and sound (needs Chrome): `node bake/render.mjs`, `python bake/art.py`, `python bake/text.py`, `node bake/sound.mjs`, `node bake/walls.mjs`.
+To remake the art and sound (needs Chrome): `node bake/render.mjs`, `python bake/art.py`, `python bake/text.py`, `node bake/sound.mjs`, `node bake/walls.mjs`. The pictures come from `compare/filmstrip.py`, which lists the commands to run first.
 
 Controls: left and right to steer, A or up for gas, B or down to brake and reverse, START to pause.

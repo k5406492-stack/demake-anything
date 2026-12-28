@@ -2,11 +2,17 @@
 
 **Give your AI agent a game. Get back a Game Boy Advance version, with proof that it plays like the original.**
 
-![One lap in the original and in the Game Boy Advance version, driven with the same keys](docs/side-by-side.webp)
+![A lap of the racing game, running on a Game Boy Advance emulator](examples/kenney-racing/media/racing.webp)
 
-Both sides get the same key presses. Left: the original, in 3D in a browser. Right: a 900 KB Game Boy Advance game.
+This is a 900 KB Game Boy Advance game. The original is in 3D and runs in a browser. Here are both at the same moments, driven with the same keys:
 
-**[Play it in your browser](https://k5406492-stack.github.io/demake-anything/play.html)** &nbsp;·&nbsp; [Website](https://k5406492-stack.github.io/demake-anything/)
+| Original | Game Boy Advance |
+|---|---|
+| ![](examples/kenney-racing/media/start-original.png) | ![](examples/kenney-racing/media/start-gba.png) |
+| ![](examples/kenney-racing/media/corner-original.png) | ![](examples/kenney-racing/media/corner-gba.png) |
+| ![](examples/kenney-racing/media/pits-original.png) | ![](examples/kenney-racing/media/pits-gba.png) |
+
+To play, download [racing.gba](examples/kenney-racing/racing.gba) or [2048.gba](examples/2048/2048.gba) and open it in a Game Boy Advance emulator such as [mGBA](https://mgba.io).
 
 ## Install
 
@@ -58,6 +64,6 @@ Paths in a racing game can't match exactly: every wall hit magnifies tiny differ
 - Racing: art and original game by [Kenney](https://kenney.nl) (CC0 and MIT); three.js version by [mrdoob](https://github.com/mrdoob/Starter-Kit-Racing) (MIT).
 - 2048 by [Gabriele Cirulli](https://github.com/gabrielecirulli/2048) (MIT), drawn with Intel's Clear Sans font (Apache 2.0).
 - [agb](https://agbrs.dev), the Rust library the games are built with (MPL 2.0).
-- [mGBA](https://mgba.io) (MPL 2.0), which runs the tests and, through [mgba-wasm](https://github.com/thenick775/mgba), the browser version.
+- [mGBA](https://mgba.io) (MPL 2.0), which runs the tests.
 
 The code here is under the [MIT licence](LICENSE). Not connected with or endorsed by Nintendo. Game Boy Advance is a trademark of Nintendo.
