@@ -22,7 +22,10 @@ CHECKS = [
 ]
 if sys.platform.startswith("linux") and not os.environ.get("DISPLAY"):
     CHECKS.append(("xvfb (no display here)", bool(shutil.which("xvfb-run")), "install the xvfb package"))
+CHROME = os.environ.get("CHROME") or shutil.which("google-chrome") or shutil.which("chrome") or r"C:\Program Files\Google\Chrome\Application\chrome.exe"
+OPTIONAL = [("Node.js, to run a web game's own code", bool(shutil.which("node")), "install from https://nodejs.org"), ("Chrome, for pictures of a web game", Path(CHROME).exists() or bool(shutil.which(CHROME)), "install it, or set CHROME to the browser")]
 bad = 0
 for name, ok, fix in CHECKS:
     print(("ok       " if ok else "MISSING  ") + name + ("" if ok else f"  ->  {fix}")); bad += not ok
+for name, ok, fix in OPTIONAL: print(("ok       " if ok else "optional ") + name + ("" if ok else f"  ->  {fix}"))
 sys.exit(bool(bad))

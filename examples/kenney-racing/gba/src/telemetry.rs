@@ -1,5 +1,5 @@
 //! A block of numbers in RAM that the test tools read after every frame.
-//! It starts with the magic bytes `DEMAKE01` and a word count.
+//! It starts with the magic bytes `DEMAKE02` and a word count.
 use racing_sim::{Car, Laps};
 
 const WORDS: usize = 19;
@@ -7,9 +7,10 @@ const WORDS: usize = 19;
 struct Block {
     magic: [u8; 8],
     count: u32,
-    words: [i32; WORDS],
+    live: u32,
+    words: [[i32; WORDS]; 2],
 }
-static mut BLOCK: Block = Block { magic: *b"DEMAKE01", count: WORDS as u32, words: [0; WORDS] };
+static mut BLOCK: Block = Block { magic: *b"DEMAKE02", count: WORDS as u32, live: 0, words: [[0; WORDS]; 2] };
 static mut STAGES: i32 = 0;
 
 /// Screen lines gone by since this frame's work began. The screen has 228 lines and work starts at line 160.
@@ -40,7 +41,10 @@ pub fn publish(f: &Frame) {
         f.laps.lap as i32, f.laps.now as i32, f.laps.last as i32, f.laps.best as i32, lines(), f.marks | f.rpm << 8, unsafe { STAGES },
     ];
     unsafe {
-        (&raw mut BLOCK.words).write_volatile(words);
+        // Fill the copy nobody reads, then switch. The reader may look at any moment, even halfway through this.
+        let next = 1 - (&raw const BLOCK.live).read_volatile();
+        (&raw mut BLOCK.words[next as usize]).write_volatile(words);
+        (&raw mut BLOCK.live).write_volatile(next);
         core::hint::black_box(&raw const BLOCK);
     }
 }

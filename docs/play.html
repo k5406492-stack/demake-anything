@@ -21,7 +21,7 @@
 <script type="module">
 const GAMES = {
 	racing: { name: 'Racing', help: '<kbd>&larr;</kbd> <kbd>&rarr;</kbd> steer &nbsp; <kbd>X</kbd> or <kbd>&uarr;</kbd> gas &nbsp; <kbd>Z</kbd> or <kbd>&darr;</kbd> brake &nbsp; <kbd>Enter</kbd> start and pause' },
-	2048: { name: '2048', help: '<kbd>&larr;</kbd> <kbd>&uarr;</kbd> <kbd>&rarr;</kbd> <kbd>&darr;</kbd> slide the tiles &nbsp; <kbd>Enter</kbd> start' },
+	2048: { name: '2048', help: '<kbd>&larr;</kbd> <kbd>&uarr;</kbd> <kbd>&rarr;</kbd> <kbd>&darr;</kbd> slide the tiles &nbsp; <kbd>Enter</kbd> new game &nbsp; <kbd>X</kbd> keep going after a win' },
 };
 const $ = id => document.getElementById( id ), asked = new URLSearchParams( location.search ).get( 'game' ), id = GAMES[ asked ] ? asked : 'racing', game = GAMES[ id ], file = `roms/${ id }.gba`;
 document.title = `${ game.name } | Demake Anything`; $( 'keys' ).innerHTML = game.help; $( 'rom' ).href = file;

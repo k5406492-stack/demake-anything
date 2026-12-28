@@ -41,7 +41,7 @@ You need Python with NumPy and Pillow, Rust, and [mGBA](https://mgba.io) 0.11. T
 | Game | What was hard | Late frames | How close |
 |---|---|---|---|
 | [Racing](examples/kenney-racing) | 3D and physics on a chip with neither | 0 of 36,000 | Speed within 0.0004 (top speed 1.5), heading within 0.1 degrees, path 0.98 units apart on average (the truck is 1.4 long) |
-<!--2048-->
+| [2048](examples/2048) | Made by an agent with the skill and no help along the way | 0 of 345,216 | Identical: board, score, messages and every tile, on every tick |
 
 Paths in a racing game can't match exactly: every wall hit magnifies tiny differences, even between two runs of the original. The [Racing page](examples/kenney-racing) shows how much.
 
@@ -56,7 +56,7 @@ Paths in a racing game can't match exactly: every wall hit magnifies tiny differ
 ## Credits
 
 - Racing: art and original game by [Kenney](https://kenney.nl) (CC0 and MIT); three.js version by [mrdoob](https://github.com/mrdoob/Starter-Kit-Racing) (MIT).
-- 2048 by [Gabriele Cirulli](https://github.com/gabrielecirulli/2048) (MIT).
+- 2048 by [Gabriele Cirulli](https://github.com/gabrielecirulli/2048) (MIT), drawn with Intel's Clear Sans font (Apache 2.0).
 - [agb](https://agbrs.dev), the Rust library the games are built with (MPL 2.0).
 - [mGBA](https://mgba.io) (MPL 2.0), which runs the tests and, through [mgba-wasm](https://github.com/thenick775/mgba), the browser version.
 

@@ -4,6 +4,8 @@
 #![no_main]
 extern crate alloc;
 
+#[macro_use]
+mod files;
 mod telemetry;
 mod text;
 

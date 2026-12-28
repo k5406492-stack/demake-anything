@@ -20,11 +20,18 @@ Render the model alone on a clear background, at 32 or 64 headings, with the sam
 
 ## 2D games
 
-Redraw at the new size. Shrinking pixel art or text by an uneven factor looks broken. Flat colours, rounded boxes and icons are quickest to draw again with Pillow.
+Redraw at the new size. Shrinking a finished picture of pixel art or text by an uneven factor looks broken. Drawing the original's own font fresh at the final size with Pillow looks good (it reads .ttf, .otf and .woff). Flat colours, rounded boxes and icons are quickest to draw again with Pillow.
+
+- `gfx.sprites()` drops soft edges. Mix them into the colour they will sit on first.
+- The GBA has 32 steps of each colour. Rounding can turn beige pink: check large flat areas by eye and nudge the source colour.
 
 ## Lettering
 
 `gfx.font()` gives 8 x 8 letters with a dark edge, readable on anything. `gfx.word("TITLE", 4)` gives big letters for a title.
+
+## Pictures beside the original
+
+Put both games in the same state and set the pictures side by side. For a web page, write the state into its storage before its scripts run, and add the style `*,*:after{animation-delay:-9s!important}`: headless Chrome often takes the picture before animated parts appear. `templates/proof/beside.py` does all of this. `tools/sheet.py` joins screenshots into one picture.
 
 ## Sound
 

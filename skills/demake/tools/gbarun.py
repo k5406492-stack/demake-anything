@@ -8,13 +8,14 @@ Telemetry is read from a struct the game keeps in RAM (see references/proving.md
 On Windows mGBA runs on its own hidden desktop, so no window appears and no key press leaks in.
 On Linux without a display, install xvfb and this script uses xvfb-run by itself.
 """
-import argparse, csv, itertools, os, re, shutil, struct, subprocess, sys, time
+import argparse, csv, itertools, os, re, shutil, struct, subprocess, sys, tempfile, time
 from pathlib import Path
 
 KEYS = {k: 1 << i for i, k in enumerate(["A", "B", "SELECT", "START", "RIGHT", "LEFT", "UP", "DOWN", "R", "L"])}
 _COUNT = itertools.count()
 
 LUA = r'''
+local CLEAN, SAVE = %(clean)s, %(save)s
 local F, SHOTS, EVERY, OUT, TELE = %(frames)d, {%(shots)s}, %(every)d, [[%(out)s]], %(tele)s
 local INPUT = {%(input)s}
 local log = io.open(OUT .. "/run.log", "w")
@@ -25,11 +26,11 @@ local function find()
     local s = emu:readRange(r[1], r[2])
     local from = 1
     while true do
-      local i = s:find("DEMAKE01", from, true)
+      local i = s:find("DEMAKE02", from, true)
       if not i then break end
       local a = r[1] + i - 1
       local words = emu:read32(a + 8)
-      if a %% 4 == 0 and words > 0 and words <= 64 then return a, 12 + words * 4 end
+      if a %% 4 == 0 and words > 0 and words <= 64 then return a, 16 + words * 8 end
       from = i + 1
     end
   end
@@ -37,6 +38,12 @@ end
 local function hex(s) return (s:gsub(".", function(c) return string.format("%%02x", c:byte()) end)) end
 -- The emulator may have run on before this script attached: restart so frame 1 is power-on.
 emu:setKeys(INPUT[0] or 0)
+-- It may also have saved by then. Put the save memory back first: the given file, or empty.
+if CLEAN then
+  local given = SAVE and io.open(SAVE, "rb"); local bytes = given and given:read("a") or ""
+  if given then given:close() end
+  for i = 0, 0x7fff do emu:write8(0x0e000000 + i, bytes:byte(i + 1) or 0xff) end
+end
 emu:reset()
 callbacks:add("frame", function()
   n = n + 1
@@ -147,15 +154,18 @@ def run(rom, frames, out, input_file=None, shots=(), every=0, telemetry=False, m
     for name in ("run.log", "telemetry.hex"):
         (out / name).unlink(missing_ok=True)
     keys = keys if keys is not None else parse_input(input_file)
-    # Beside the ROM, not in the temp folder: mGBA on Windows can stall on a ROM opened from there.
-    work = Path(rom).resolve().parent / f".gbarun-{os.getpid()}-{next(_COUNT)}"; work.mkdir()
+    # mGBA on Windows can stall on a ROM opened from the temp folder, so work beside the output or beside the ROM.
+    temp = Path(tempfile.gettempdir()).resolve(); homes = [d for d in (out, Path(rom).resolve().parent) if temp not in (d, *d.parents)]
+    if not homes and os.name == "nt": raise RuntimeError("mGBA stalls on files in the temp folder. Give --out a folder outside it.")
+    work = (homes or [out])[0] / f".gbarun-{os.getpid()}-{next(_COUNT)}"; work.mkdir()
     try:
         # A private copy keeps save files from one run out of the next.
         copy = work / ("game" + (Path(rom).suffix or ".elf")); shutil.copy(rom, copy)
         if save and Path(save).exists():
-            shutil.copy(save, copy.with_suffix(".sav"))
+            shutil.copy(save, copy.with_suffix(".sav")); shutil.copy(save, work / "given.sav")
+        sram = b"SRAM_V" in Path(rom).read_bytes()   # flash and EEPROM chips take writes differently: left alone
         lua = work / "run.lua"
-        lua.write_text(LUA % dict(frames=frames, shots=",".join(f"[{s}]=true" for s in shots), every=every,
+        lua.write_text(LUA % dict(clean=str(sram).lower(), save=f"[[{(work / 'given.sav').as_posix()}]]" if (work / "given.sav").exists() else "nil", frames=frames, shots=",".join(f"[{s}]=true" for s in shots), every=every,
                                   out=out.as_posix(), tele="true" if telemetry else "false",
                                   input=",".join(f"[{f}]={m}" for f, m in keys.items())))
         cmd = [find_mgba(mgba)]
@@ -175,10 +185,10 @@ def run(rom, frames, out, input_file=None, shots=(), every=0, telemetry=False, m
         if telemetry:
             for line in (out / "telemetry.hex").read_text().splitlines():
                 f, h = line.split(); b = bytes.fromhex(h)
-                rows.append([int(f), *struct.unpack(f"<{(len(b) - 12) // 4}i", b[12:])])
+                count, live = struct.unpack_from("<2I", b, 8); rows.append([int(f), *struct.unpack_from(f"<{count}i", b, 16 + 4 * count * (live & 1))])
             (out / "telemetry.hex").unlink()
             if not rows:
-                raise RuntimeError("the game never published telemetry (magic DEMAKE01 not found in RAM)")
+                raise RuntimeError("the game never published telemetry (magic DEMAKE02 not found in RAM)")
         return rows
     finally:
         shutil.rmtree(work, ignore_errors=True)

@@ -11,6 +11,7 @@
 | Backgrounds | 4 layers of 8 x 8 tiles; two of them can rotate and scale in place of the others | agb gives them 32 KB: 1,022 tiles of 16 colours, or half that at 256 colours |
 | Background colours | 16 palettes of 15 colours | One tile uses one palette |
 | Sprites | 128, from 8 x 8 to 64 x 64 | 32 KB of pictures loaded at once; swap frames in as they are needed |
+| Sprites on one line | About 1,210 cycles | A plain sprite costs its width. A scaled or turned one costs 10 + 2 x its box width, and a double-size box is twice as wide. Past the limit, sprites are cut off |
 | Sprite colours | 16 palettes of 15 colours | |
 | See-through | One blend level for everything | Shadows, smoke and glass share it |
 | Sound | Two 8-bit channels, mixed in software | About 4 of the 228 lines for each playing sound at 18 kHz |
