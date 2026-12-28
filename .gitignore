@@ -1,0 +1,10 @@
+target/
+node_modules/
+__pycache__/
+.gbarun-*/
+# Fetched or made by the scripts
+examples/*/compare/ref/
+examples/*/bake/raw/
+examples/*/out/
+# Recorded from the original by compare/original.mjs whenever needed
+examples/*/compare/runs/*.trace.json

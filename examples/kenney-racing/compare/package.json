@@ -1,0 +1,2 @@
+{ "name": "kenney-racing-compare", "private": true, "type": "module",
+  "dependencies": { "three": "0.185.1", "crashcat": "0.0.3", "puppeteer-core": "*" } }

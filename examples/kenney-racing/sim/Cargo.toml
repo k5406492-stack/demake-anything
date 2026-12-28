@@ -1,0 +1,15 @@
+[package]
+name = "racing-sim"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[features]
+host = []
+
+[[bin]]
+name = "trace"
+required-features = ["host"]
+
+[profile.release]
+opt-level = 3

@@ -1,0 +1,106 @@
+<!DOCTYPE html><meta charset="utf-8"><title>bake</title><base href="/compare/ref/"><link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"/compare/node_modules/three/build/three.module.js","three/addons/":"/compare/node_modules/three/examples/jsm/","crashcat":"/compare/node_modules/crashcat/dist/index.js"}}</script>
+<script type="module">
+// Renders the original's scene with the original's lights and materials, but through a flat (orthographic)
+// camera at the original's viewing angle, so the result can scroll like a GBA background.
+import * as THREE from 'three';
+import { LightProbeGrid } from 'three/addons/lighting/LightProbeGrid.js';
+import { ColorMapGLTFLoader } from '/compare/ref/js/Loader.js';
+import { buildTrack, computeTrackBounds, TRACK_CELLS, CELL_RAW, GRID_SCALE, ORIENT_DEG } from '/compare/ref/js/Track.js';
+
+const P = window.BAKE = {};
+const names = [ 'vehicle-truck-yellow', 'vehicle-truck-green', 'vehicle-truck-purple', 'vehicle-truck-red', 'track-straight', 'track-corner', 'track-bump', 'track-finish', 'decoration-empty', 'decoration-forest', 'decoration-tents' ];
+const OFFSET = new THREE.Vector3( 9.27, 9.18, 9.27 ), GROUND = - 0.125;
+
+P.init = async ( { scale, ss } ) => {
+	const renderer = P.renderer = new THREE.WebGLRenderer( { antialias: true, alpha: true, preserveDrawingBuffer: true } );
+	renderer.setPixelRatio( 1 ); renderer.shadowMap.enabled = true;
+	renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
+	const scene = P.scene = new THREE.Scene();
+	const sun = P.sun = new THREE.DirectionalLight( 0xffffff, 3 );
+	sun.position.set( 11.4, 15, - 5.3 ); sun.castShadow = true; sun.shadow.mapSize.setScalar( 4096 );
+	Object.assign( sun.shadow.camera, { near: 0.5, far: 60 } ); sun.shadow.radius = 4; scene.add( sun, sun.target );
+	const hemi = new THREE.HemisphereLight( 0xc8d8e8, 0x7a8a5a, 2 ); hemi.position.copy( sun.position ); scene.add( hemi );
+	const loader = new ColorMapGLTFLoader(), models = {};
+	await Promise.all( names.map( n => new Promise( ( ok, bad ) => loader.load( `/compare/ref/models/${ n }.glb`, g => {
+		const m = []; g.scene.traverse( c => { if ( c.isMesh ) { c.material.side = THREE.FrontSide; m.push( c ); } } );
+		if ( n.startsWith( 'vehicle-' ) ) g.scene.scale.setScalar( 0.5 );
+		if ( m.length === 1 ) { m[ 0 ].removeFromParent(); models[ n ] = m[ 0 ]; } else models[ n ] = g.scene;
+		ok();
+	}, undefined, bad ) ) ) );
+	buildTrack( scene, models, null );
+	const b = computeTrackBounds( null ), hw = b.halfWidth, hd = b.halfDepth;
+	const probes = new LightProbeGrid( hw * 2, 6, hd * 2, Math.max( 4, Math.round( hw / 4 ) ), 2, Math.max( 4, Math.round( hd / 4 ) ) );
+	probes.position.set( b.centerX, 3, b.centerZ );
+	scene.background = new THREE.Color( 0xadb2ba ); // the sky lights the scene through the probes
+	probes.bake( renderer, scene, { cubemapSize: 32, near: 0.1, far: Math.max( hw, hd ) * 2 + 20 } ); scene.add( probes ); scene.background = null;
+	// The original's haze, frozen at its usual viewing distance so every map tile gets the same amount.
+	const size = Math.max( hw, hd ) * 2 + 20, n = size * 0.4, f = size * 0.8, t = THREE.MathUtils.smoothstep( 17, n, f ), g = new THREE.Fog( 0xadb2ba );
+	let lo = 0, hi = 1; for ( let i = 0; i < 40; i ++ ) { const m = ( lo + hi ) / 2; if ( m * m * ( 3 - 2 * m ) < t ) lo = m; else hi = m; }
+	g.near = - lo * 1e6; g.far = ( 1 - lo ) * 1e6; scene.fog = g; console.log( 'haze', t );
+	Object.assign( P, { scale, ss, models, probes } );
+	const box = new THREE.Box3().setFromObject( models[ 'vehicle-truck-yellow' ] ), s = box.getSize( new THREE.Vector3() );
+	return { truck: s.toArray(), max: renderer.capabilities.maxTextureSize };
+};
+
+// Camera looking at ground point (x, z), covering w by h GBA pixels.
+function camera( x, z, w, h ) {
+	const u = 1 / P.scale, c = new THREE.OrthographicCamera( - w / 2 * u, w / 2 * u, h / 2 * u, - h / 2 * u, 1, 120 );
+	const at = new THREE.Vector3( x, GROUND, z ); c.position.copy( at ).addScaledVector( OFFSET, 3 ); c.lookAt( at ); c.updateMatrixWorld(); return c;
+}
+const grab = () => P.renderer.domElement.toDataURL( 'image/png' );
+
+// One tile of the map in full colour. The sun's shadow box follows the tile so shadows stay sharp.
+P.color = ( x, z, w, h ) => {
+	P.renderer.setSize( w * P.ss, h * P.ss ); const e = 26;
+	P.sun.target.position.set( x, 0, z ); P.sun.position.set( x + 11.4 * 1.6, 15 * 1.6, z - 5.3 * 1.6 );
+	Object.assign( P.sun.shadow.camera, { left: - e, right: e, top: e, bottom: - e, far: 90 } ); P.sun.shadow.camera.updateProjectionMatrix();
+	P.renderer.render( P.scene, camera( x, z, w, h ) ); return grab();
+};
+
+// The space the truck can occupy, as solid shapes. Anything drawn in front of it must hide the truck.
+function corridor() {
+	const g = new THREE.Group(), S = GRID_SCALE, H = CELL_RAW / 2, TOP = 1.05, m = P.depthMat;
+	for ( const [ gx, gz, key, o ] of TRACK_CELLS ) {
+		const c = new THREE.Group(); c.position.set( ( gx + .5 ) * CELL_RAW * S, GROUND, ( gz + .5 ) * CELL_RAW * S );
+		c.rotation.y = ( ORIENT_DEG[ o ] ?? 0 ) * Math.PI / 180;
+		if ( key === 'track-corner' ) {
+			const R = ( 2 * H - .5 ) * S, r = .5 * S, sh = new THREE.Shape(); sh.absarc( 0, 0, R, 0, Math.PI / 2 ); sh.absarc( 0, 0, r, Math.PI / 2, 0, true );
+			const geo = new THREE.ExtrudeGeometry( sh, { depth: TOP, bevelEnabled: false, curveSegments: 32 } ); geo.rotateX( - Math.PI / 2 );
+			const me = new THREE.Mesh( geo, m ); me.position.set( - H * S, 0, H * S ); c.add( me );
+		} else { const me = new THREE.Mesh( new THREE.BoxGeometry( 9 * S, TOP, 2 * H * S ), m ); me.position.y = TOP / 2; c.add( me ); }
+		g.add( c );
+	}
+	return g;
+}
+const DEPTH = `uniform float n; varying float d; void main(){ float v=clamp(d/120.,0.,1.)*16777215.; float a=floor(v/65536.),b=floor(mod(v,65536.)/256.),c=mod(v,256.); gl_FragColor=vec4(a,b,floor(c),255.)/255.; }`;
+const DEPTHV = `varying float d; void main(){ vec4 p=vec4(position,1.);
+#ifdef USE_INSTANCING
+p=instanceMatrix*p;
+#endif
+p=modelViewMatrix*p; d=-p.z; gl_Position=projectionMatrix*p; }`;
+P.depth = ( x, z, w, h, what ) => {
+	P.depthMat ??= new THREE.ShaderMaterial( { vertexShader: DEPTHV, fragmentShader: DEPTH, side: THREE.DoubleSide, toneMapped: false } );
+	P.corr ??= corridor();
+	const r = P.renderer, rt = new THREE.WebGLRenderTarget( w, h ), s = what === 'corridor' ? new THREE.Scene().add( P.corr ) : P.scene;
+	r.setSize( w, h ); r.shadowMap.enabled = false; P.scene.overrideMaterial = P.depthMat; r.setRenderTarget( rt ); r.setClearColor( 0xffffff, 1 ); r.clear(); r.render( s, camera( x, z, w, h ) );
+	const px = new Uint8Array( w * h * 4 ); r.readRenderTargetPixels( rt, 0, 0, w, h, px ); r.setRenderTarget( null ); r.setClearColor( 0, 0 ); P.scene.overrideMaterial = null; r.shadowMap.enabled = true; rt.dispose();
+	let o = ''; for ( let i = 0; i < px.length; i += 8192 ) o += String.fromCharCode( ...px.subarray( i, i + 8192 ) ); return btoa( o );
+};
+
+// The truck alone: body leaning, front wheels steered. Same pose rules as Vehicle.js.
+P.truck = ( name, turns, steer, size, shadow ) => {
+	const st = P.scene.children.filter( c => ! c.isLight && c !== P.probes ); st.forEach( c => c.visible = false );
+	const g = new THREE.Group(), m = P.models[ name ].clone(); g.add( m ); g.position.set( 3.75, - 0.095, 3.75 ); g.rotation.y = turns * 2 * Math.PI;
+	m.traverse( c => { const n = c.name.toLowerCase(); c.castShadow = true; c.receiveShadow = ! shadow; c.rotation.order = 'YXZ';
+		if ( n === 'body' ) { c.position.y = 0.3; c.rotation.z = - steer / 5 * 1.2; } if ( n.includes( 'front' ) ) c.rotation.y = - steer / 1.5; } );
+	P.scene.add( g ); const floor = new THREE.Mesh( new THREE.PlaneGeometry( 20, 20 ), new THREE.ShadowMaterial( { opacity: 1 } ) );
+	floor.rotation.x = - Math.PI / 2; floor.position.set( 3.75, GROUND + 0.01, 3.75 ); floor.receiveShadow = true;
+	if ( shadow ) { P.scene.add( floor ); m.traverse( c => { if ( c.isMesh ) { c.material = c.material.clone(); c.material.colorWrite = false; c.material.depthWrite = false; } } ); }
+	P.renderer.setSize( size * P.ss, size * P.ss ); P.sun.target.position.set( 3.75, 0, 3.75 ); P.sun.position.set( 3.75 + 11.4, 15, 3.75 - 5.3 );
+	Object.assign( P.sun.shadow.camera, { left: - 2, right: 2, top: 2, bottom: - 2, far: 40 } ); P.sun.shadow.camera.updateProjectionMatrix();
+	const c = camera( 3.75, 3.75, size, size ); P.renderer.setClearColor( 0, 0 ); P.renderer.render( P.scene, c );
+	const out = grab(); P.scene.remove( g, floor ); st.forEach( c => c.visible = true ); return out;
+};
+window.READY = true;
+</script>
