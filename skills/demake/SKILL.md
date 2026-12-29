@@ -1,84 +1,112 @@
 ---
 name: demake
-description: Turn an existing game into a Game Boy Advance game, with measured proof that it plays like the original. Use when someone asks to demake a game, port a game to the GBA or Game Boy Advance, make a retro version of their game, or run a web, Godot, Unity or Python game on old hardware.
+description: Turn an existing game into a game for a real old console - Game Boy, Game Boy Color, Game Boy Advance, NES, Super Nintendo, Master System, Game Gear or Mega Drive (Genesis) - with measured proof that it plays like the original. Use when someone asks to demake a game, port a game to a retro console, make a GBA, Game Boy, NES, SNES, Genesis or Sega version of their game, or run a web, Godot, Unity or Python game on old hardware.
 ---
 
-# Demake a game for the Game Boy Advance
+# Demake a game
 
-You are given a game's source. You hand back a `.gba` file, and numbers that show it plays like the original.
+You are given a game's source. You hand back a ROM for one or more old consoles, and numbers that show it plays like the original.
 
-The order matters: **survey, cut list, rules, art, game, proof.** Rules come before art because they can be tested on a PC in seconds.
+The order matters: **survey, console, cut list, rules, art, game, proof.** Rules come before art because they can be tested on a PC in seconds.
 
-Paths below are relative to this skill's folder. Copy `templates/` and `tools/` into the new project, and never edit the skill itself.
+Paths below are relative to this skill's folder. Work in a new project, and never edit the skill itself.
 
-## 0. Check the tools
-
-Run `python tools/doctor.py`. It lists what is missing and how to get it. Ask before you install anything.
+| Read | When |
+|---|---|
+| `references/consoles.md` | choosing the console |
+| `references/gba.md`, `gbdk.md`, `megadrive.md`, `snes.md` | before writing code for that console: they list the traps that cost time |
+| `references/art.md` | before drawing |
+| `references/proving.md` | before writing the proof |
 
 ## 1. Survey the original
 
-Fetch the original at one exact commit with `templates/fetch_original.py`, so that others can repeat your proof. Read the game's code yourself before you plan. Write `DEMAKE.md` in the new project **now**, not at the end, with:
+Fetch the original at one exact commit with `templates/fetch_original.py`, so that others can repeat your proof. Read the game's code yourself before you plan. Note, for `DEMAKE.md` in the new project:
 
 - **What it is:** engine, language, how time moves (fixed tick or varying), screen shape, controls.
 - **The rules, as numbers:** every constant and formula that decides how it plays, with file and line.
+- **The load:** how much of the screen changes in one frame, the most things moving at once, the most on one line, the longest text.
 - **Licences:** one line for each kind of file (code, art, sound, fonts, names). Look in the files themselves, not only the README; a repository can say MIT while single files say otherwise. Fonts carry their licence inside: read name records 0 and 13 with fontTools.
 
 Stop and tell the user if the code or art is not free to reuse and is not theirs. Never use a commercial game's art, music or names. A demake with new art and a new name is usually the way out.
 
-## 2. Agree the cut list
+## 2. Choose the console with the user
 
-Add three lists to `DEMAKE.md`: **kept**, **faked** (looks the same, works differently) and **dropped**. Check each kept item against `references/hardware.md`. The usual fakes: 3D scenery becomes a pre-rendered map, 3D objects become sprites drawn at many angles, a physics engine becomes a few lines for this one case.
+Read `references/consoles.md`. If the user has not named a console, show a short table: the two to four that suit this game best, what each would have to cut, and your pick. If they named one that fits badly, say what it would cost, then do as they wish.
+
+## 3. Agree the cut list
+
+Make three lists for each chosen console: **kept**, **faked** (looks the same, works differently) and **dropped**. Check each kept item against the console's page.
 
 Show the user the lists and wait for a yes. If they already said to go ahead without asking, note that and carry on.
 
 Then choose what will count as "plays the same", and write it down before you build:
 
-- Rules made of whole numbers (puzzles, cards, grids): **identical** states after every move, over thousands of random games.
-- Real-time movement: the same key presses give the same speed and heading, and nearly the same path, for a minute.
+- Rules made of whole numbers (puzzles, cards, grids): **identical** states after every tick, over thousands of random games.
+- Real-time games: identical too, if their numbers can be kept as whole ones. Many can: look before you settle for less.
+- Real physics: the same key presses give the same speed and heading, and nearly the same path, for a minute.
 
-## 3. Rules first, on the PC
-
-Keep `gba/` and `sim/` side by side. Put every rule in `sim/`: `no_std`, no floating point, one `step(keys)` per 1/60 second. Random numbers come from a seed you pass in.
-
-Get the original's rules running without its graphics, next to it: import its own modules in Node or Python, or call its scripts headless. Do not retype the original's rules for this. A copy would share your misreadings.
-
-Feed both the same keys and compare. `references/proving.md` has the method, and `templates/proof/` is a complete worked example for a web game. Fix the sim until it passes. This loop takes seconds, so do it thoroughly now.
-
-## 4. Art and sound
-
-Make pictures and sounds with scripts kept in `bake/`, so they can be remade. `references/art.md` covers maps, sprites, pre-rendered 3D and sound. `tools/gfx.py` does the palettes, tiles and lettering.
-
-Look at every result as an image before going on.
-
-## 5. The GBA game
-
-Read `references/agb.md` first: it lists the traps that cost time. Then grow `templates/gba/src/main.rs` bit by bit: build, run, look.
+## 4. Set up
 
 ```
-cargo build --release
-python tools/gbarun.py target/thumbv4t-none-eabi/release/game --frames 600 --input keys.txt --shots 60,300 --telemetry run.csv --out out/
+python tools/doctor.py nes gba                                 what is missing for these consoles, and where to get it
+python tools/start.py ../my-game --consoles nes,gba            a new project with a small working game for each
 ```
 
-`gbarun.py` plays the game unattended with no window, presses the keys you list, saves screenshots and reads the game's numbers. If the game crashes, it prints the crash message. Open the screenshots. A build that compiles is not a build that works. Keep the project out of the system's temp folder: mGBA can hang there.
+Ask before you install or download anything; `doctor.py --fetch` then gets the kits and emulator cores. In the new project:
 
-**Numbers do not see pictures.** A game can pass every comparison and still draw half a tile. So make a test build that starts from forced rare states: the fullest screen, the biggest numbers, the most things moving at once, every end screen, and halfway through each fade. Look at each one and read its `lines()`.
+```
+python bake/art.py          pictures (not needed for the GBA)
+python make.py              ROMs, in out/
+python proof/prove.py       plays them all and checks them
+```
 
-Put in the telemetry: the tick, the keys used, the state you will compare, and the time used per frame.
+Run all three before you change anything: they should pass. Then put your notes into `DEMAKE.md` there.
 
-## 6. Prove it
+## 5. Rules first, on the PC
 
-Make the ROM first, and prove that exact file: `python tools/mkgba.py <elf> <name>.gba --title NAME`. Play it in the emulator, not only the sim, with the same keys as the original. Report:
+All rules go into `rules/rules.c`, once for every console: `game_t` holds the state, `step(held, pressed)` is one tick of 1/60 second. No floating point, no 64-bit numbers. Random numbers start from the seed. Nothing in it knows about a screen; give the drawing code what it needs through `game_t`.
 
-- **The match**, by the mark set in step 2.
-- **Frame rate:** the tick must rise by exactly 1 every frame. Count the frames where it does not.
-- **Load:** the average and highest `lines()` out of 228.
+Get the original's rules running without its graphics, next to it: import its own modules in Node or Python, or call its scripts headless. Do not retype them for this. A copy would share your misreadings. Put that into `proof/original.py`, or a program of its own.
 
-For movement, also run the original against *itself* with keys pressed one to three ticks later. Real-time games magnify tiny differences, and this shows how much of the gap means nothing.
+Write `choose()` in `proof/player.c`, a player that plays well. Then compare, thousands of games or many hours of play, before any console is involved:
 
-Then run it once more with random seeds you have not used before. New seeds find what the first ones missed.
+```
+python proof/prove.py --pc --runs 200 --seconds 120
+```
+
+This loop takes seconds, so be thorough now.
+
+## 6. Art and sound
+
+Read `references/art.md`. Look at every result as an image before going on.
+
+## 7. The game
+
+Read the console's page first. Then grow the starter bit by bit: build, run, look.
+
+```
+python tools/play.py out/game.nes --frames 600 --input keys.txt --shots 60,300 --sound out/run.wav --telemetry out/run.csv --out out/
+```
+
+`play.py` plays any of these ROMs unattended with no window, presses the keys you list, saves screenshots, and records the sound and the game's numbers. **Open the screenshots.** A build that compiles is not a build that works.
+
+With several consoles, take the hardest first. What fits there fits the others.
+
+## 8. Prove it
+
+Read `references/proving.md`. On the ROMs you hand over, not on test builds:
+
+- **The match**, by the mark set in step 3, for each console, with wins, losses and power cycles among the runs.
+- **Late frames:** the tick must rise by exactly 1 every frame. The count should be 0.
+- **Load:** the busiest frame.
+- **The pictures**, by program where you can and by eye.
+- **The sound**, by `play.listen` and, where the original has recordings, `play.likeness`.
+- **Mutants:** break the rules on purpose. Each break must be caught.
+
+Then run it once more with a `--seed` you have not used before. New seeds find what the first ones missed.
 
 Give the numbers as they came out. If something fails its mark, say so and say why. Do not move the mark.
 
-## 7. Hand over
+## 9. Hand over
 
-Give the user the `.gba`, screenshots beside the original, the proof table, the cut list and the credits with licences. Name anything you could not check: how it sounds and how it feels are for a person to judge.
+Give the user the ROMs, plain screenshots of them, the proof table, the cut list, and `LICENSES.txt` filled in. Name anything you could not check: how it sounds and how it feels are for a person to judge, and so is a real console, if you only had emulators.

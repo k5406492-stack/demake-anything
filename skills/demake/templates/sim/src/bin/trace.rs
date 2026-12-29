@@ -1,16 +1,15 @@
-//! Reads keys for each tick on stdin ("x y a"), prints the game's state after it. The proof script uses this.
-//! cargo run --release --features host --bin trace < keys.txt
-use sim::{Game, Keys};
-use std::io::{Read, Write};
+//! The rules on the PC. Reads lines and answers each with the state: "B" powers on, "K held pressed" is one tick.
+//! proof/prove.py builds and runs it. Print every value that the proof should compare, by its name in LAYOUT there.
+use sim::{Game, SEED};
+use std::io::{BufRead, Write};
 
 fn main() {
-    let mut s = String::new();
-    std::io::stdin().read_to_string(&mut s).unwrap();
-    let n: Vec<i32> = s.split_whitespace().map(|v| v.parse().unwrap()).collect();
-    let mut game = Game::new(1);
+    let mut game = Game::new(SEED);
     let mut out = std::io::BufWriter::new(std::io::stdout());
-    for k in n.chunks_exact(3) {
-        game.step(Keys { x: k[0], y: k[1], a: k[2] != 0 });
-        writeln!(out, "{} {} {} {}", game.tick, game.x, game.y, game.score).unwrap();
+    for line in std::io::stdin().lock().lines() {
+        let line = line.unwrap();
+        let n: Vec<u8> = line[1..].split_whitespace().map(|v| v.parse().unwrap()).collect();
+        if line.starts_with('K') { game.step(n[0], n[1]) } else { game = Game::new(SEED) }
+        writeln!(out, "tick={} x={} y={} score={}", game.tick, game.x, game.y, game.score).unwrap();
     }
 }

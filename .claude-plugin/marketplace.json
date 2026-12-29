@@ -1,8 +1,8 @@
 {
   "name": "demake-anything",
   "owner": { "name": "k5406492-stack" },
-  "metadata": { "description": "Give your AI agent a game. Get back a Game Boy Advance version." },
+  "metadata": { "description": "Give your AI agent a game. Get back a version for a real old console." },
   "plugins": [
-    { "name": "demake", "source": "./", "description": "Turn an existing game into a Game Boy Advance game, with measured proof that it plays like the original." }
+    { "name": "demake", "source": "./", "description": "Turn an existing game into a game for a real old console (Game Boy, Game Boy Color, Game Boy Advance, NES, SNES, Master System, Game Gear, Mega Drive), with measured proof that it plays like the original." }
   ]
 }

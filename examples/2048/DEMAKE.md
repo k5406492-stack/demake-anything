@@ -1,8 +1,10 @@
-# 2048 for the Game Boy Advance
+# 2048, from web page to eight consoles
 
 A demake of [2048 by Gabriele Cirulli](https://github.com/gabrielecirulli/2048), from commit `478b6ec346e3787f589e4af751378d06ded4cbbc`.
 
-**Controls:** D-pad moves the tiles. START is New Game and Try again. A is Keep going. The game is saved after every move.
+**Controls:** D-pad moves the tiles. START is New Game and Try again. A is Keep going. On the Master System: button 1 and button 2. The game is saved after every move.
+
+The Game Boy Advance version came first, in Rust (`sim/`, `gba/`). The other seven share one set of rules in C (`consoles/rules.c`) and two programs for the screen: `consoles/small.c` for the 8-bit consoles, `consoles/big.c` for the Mega Drive and Super Nintendo.
 
 ## The original
 
@@ -33,7 +35,7 @@ A demake of [2048 by Gabriele Cirulli](https://github.com/gabrielecirulli/2048),
 | The name 2048 | used by many games of this kind; the original says it is itself based on 1024 and another 2048 |
 | agb, the GBA library | MPL 2.0 |
 
-## The cut list
+## The cut list: Game Boy Advance
 
 The user said to go ahead without being asked, so this list was not discussed.
 
@@ -50,13 +52,35 @@ The user said to go ahead without being asked, so this list was not discussed.
 
 **Dropped:** repeated moves while a key is held (the browser's key repeat, not a rule); swipes, WASD and vim keys; the "how to play" text and links under the board.
 
+## The cut list: the other seven
+
+**Kept on all:** every rule; score, best score and saved game; Keep going; the font of the tiles; the order and timing of slide, new tile and message.
+
+**Faked or dropped on all seven**
+- One key is used per frame. If two go down together, the second waits for the next frame, as it would in a browser.
+- The random numbers are made ready on the frame of the first key, so that key acts one frame later.
+- "+N" shows and goes; it does not float up.
+- The message after a win or a loss sits in a solid box, or appears without fading.
+
+| | Colours | Slide | New and merged tiles | End of the game | Words left out |
+|---|---|---|---|---|---|
+| Super Nintendo | as the original | 6 steps | grow, then pop; at most four different kinds pop at once | the board fades, the words appear | none |
+| Mega Drive | chosen by eye from 512 | 6 steps | grow, then pop | the board fades, the words appear | none |
+| Game Boy Color | close to the original | 3 steps of 8 pixels | small, then full size, then slightly bigger | the board fades, words in a box | "Join the numbers", the START hint |
+| Game Gear | close to the original | 3 steps of 8 pixels | small, then full size, then slightly bigger | board and score fade, words in a box | "Join the numbers", the START hint |
+| Master System | 64 to choose from: stronger ones | 3 steps of 8 pixels | small, then full size, then slightly bigger | board and score fade, words in a box | none |
+| Game Boy | four greys: light, dark and black tiles, edges on the dark ones | 3 steps of 8 pixels | small, then full size; bigger only under 128 | words in a box | "Join the numbers", the START hint |
+| NES | nine at once: some tiles share one | none: squares are repainted, one a frame | small, then full size; bigger only under 128 | words in a box | none |
+
+Scores show up to 9,999,999. The rules count on above that.
+
 ## What counts as the same
 
 Whole-number rules, so: **identical after every key**, over thousands of games on the PC and dozens in the ROM. Compared each time: board, score, best score, lost, won, keep going, the message shown, how many random numbers were used, the "+N", and for every tile drawn its value, where it slides from and to, and whether it is new or merged.
 
 The original side is its own ten script files, unchanged, in Node. `proof/original.js` stands in for the browser: page elements, key events, storage, animation frames and `Math.random`.
 
-## Results
+## Results: Game Boy Advance
 
 | | |
 |---|---|
@@ -66,11 +90,30 @@ The original side is its own ten script files, unchanged, in Node. `proof/origin
 | **Load, of 228 lines** | average 27.6, highest 99 (saving is up to 56 of that). The first tick of each run is left out: it holds the start-up work |
 | **Broken on purpose** (`python proof/mutants.py`) | 10 of 10 broken rules noticed, and a ROM with one broken rule too |
 
-[beside.png](beside.png) shows both games in the same state.
+[beside.png](beside.png) shows the original and the Game Boy Advance version in the same state.
 
 **Not checked:** a real console or flash cart, and how it feels in the hand. Tiles above 4,096 and a win that is also a loss were compared on the PC only.
 
-## Making it again
+## Results: the other seven
+
+`python proof/consoles.py --mash 8 --play 3 --first 11` plays each ROM for about 34 minutes: random keys, and a player that wins, with the power off and on in between. Numbers in full: [proof/consoles.json](proof/consoles.json).
+
+| | Frames compared | Keys | Lost / won | Different | Wrong keys | Late | Busiest frame, lines |
+|---|---|---|---|---|---|---|---|
+| Super Nintendo | 122,224 | 13,164 | 19 / 2 | 0 | 0 | 0 | 200 of 262 |
+| Mega Drive | 121,592 | 13,163 | 18 / 5 | 0 | 0 | 0 | 81 of 262 |
+| NES | 122,048 | 13,183 | 18 / 4 | 0 | 0 | 0 | cannot be measured |
+| Master System | 121,938 | 13,177 | 16 / 4 | 0 | 0 | 0 | 237 of 262 |
+| Game Gear | 122,004 | 13,164 | 20 / 3 | 0 | 0 | 0 | 231 of 262 |
+| Game Boy Color | 122,144 | 13,183 | 13 / 4 | 0 | 0 | 0 | 141 of 154 |
+| Game Boy | 122,114 | 13,183 | 19 / 3 | 0 | 0 | 0 | 140 of 154 |
+
+- **Pictures** (`python proof/pictures.py`): numbers do not see a board drawn the wrong way round, so screenshots were compared with the state square by square: 35,728 squares and 16,950 figures of the scores, 0 wrong.
+- **Broken on purpose** (`python proof/mutants.py c`): 10 of 10 broken rules noticed.
+
+**Not checked:** a real console of any kind.
+
+## Making it again: Game Boy Advance
 
 ```
 python fetch_original.py
@@ -81,4 +124,16 @@ python tools/mkgba.py gba/target/thumbv4t-none-eabi/release/game2048 out/2048.gb
 node proof/pc.js 500 1
 python proof/rom.py --first 2000 --mash 24 --play 8   # set MGBA to the emulator first
 python proof/beside.py out/runs/play2002-0.txt beside.png 1650 6960
+```
+
+## Making it again: the other seven
+
+`python ../../skills/demake/tools/doctor.py gb nes md snes` says which kits and emulator cores are missing.
+
+```
+python fetch_original.py
+python consoles/build.py --art
+python proof/consoles.py --mash 8 --play 3 --first 11
+python proof/pictures.py
+python proof/captures.py
 ```

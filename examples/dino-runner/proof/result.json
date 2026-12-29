@@ -1,0 +1,19 @@
+{
+ "seed": 31337,
+ "runs": 24,
+ "seconds": 150,
+ "consoles": {
+  "md": {
+   "states": 429936,
+   "keys": 11248,
+   "late": 0,
+   "wrong": 0,
+   "different": 0,
+   "rules_different": 0,
+   "busiest": 148,
+   "lines": 262,
+   "gaps": {},
+   "not_reached": []
+  }
+ }
+}

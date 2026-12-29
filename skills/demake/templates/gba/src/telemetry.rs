@@ -1,6 +1,7 @@
-//! Numbers in RAM that tools/gbarun.py reads after every frame: the magic `DEMAKE02`, a count,
+//! Numbers in RAM that tools/play.py reads after every frame: the magic `DEMAKE02`, a count,
 //! which copy is live, then two copies of the words. Up to 63 values fit: raise WORDS (at most 64) if you need more than 23.
 //! Put these first: the tick number, then the keys the game really used on that tick. The proof replays them.
+//! Name the values, in this order, as LAYOUT in proof/prove.py.
 const WORDS: usize = 24;
 #[repr(C, align(4))]
 struct Block {

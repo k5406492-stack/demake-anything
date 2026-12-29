@@ -1,0 +1,38 @@
+{
+ "press": {
+  "times": 220,
+  "heard_after_ms": [
+   36,
+   41
+  ],
+  "likeness": 0.977,
+  "pitch": 518,
+  "original_pitch": 519,
+  "peak": 0.084
+ },
+ "reached": {
+  "times": 12,
+  "heard_after_ms": [
+   36,
+   41
+  ],
+  "likeness": 0.883,
+  "pitch": 777,
+  "original_pitch": 777,
+  "peak": 0.243
+ },
+ "hit": {
+  "times": 22,
+  "heard_after_ms": [
+   36,
+   40
+  ],
+  "likeness": 0.968,
+  "pitch": 65,
+  "original_pitch": 65,
+  "peak": 0.066
+ },
+ "loudest_when_silent": 0,
+ "seconds_silent": 233.6,
+ "clipped": 0
+}

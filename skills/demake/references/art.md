@@ -1,6 +1,19 @@
 # Making art and sound
 
-Keep every step in a script. You will rerun them many times.
+Keep every step in a script in `bake/`. You will rerun them many times. `bake/art.py` in the starter draws a page, a sprite and figures for every console, and writes `gen/<console>/art.c` and `art.h`.
+
+## Two tools
+
+- `tools/tiles.py` for every console but the GBA. `tiles.picture()` turns a picture into tiles, a map and palettes that obey the console's rules: how many palettes, how many colours in each, how large the squares are that share one, whether tiles can be mirrored. `.preview` is what the console will show.
+- `tools/gfx.py` for the GBA, and for lettering on all of them.
+
+**Look at the preview, not at your source.** `tiles.snap(colours, console)` shows what is left of a colour. Rounding turns beige into green or pink on `sms`, `md` and `nes`. For each large flat area, choose a colour by eye and write it into the script.
+
+**Count colours before you draw.** Decide on the palettes first, as lists: which things are seen together in one tile? Draw with only those. Pictures made this way need no guessing by `fit()`, and come out exact.
+
+**Half size:** before you give up on a wide game, look whether its art is drawn in blocks of 2 x 2 pixels. Then half the size loses nearly nothing, and a script can do it: sample one pixel of each block. Text does not survive that; draw it again.
+
+**Fewer tiles:** put things on the 8-pixel grid. A letter on the grid costs one tile however often it is used; the same word a pixel off costs a new tile for each piece.
 
 ## A big map from a 3D scene
 
@@ -8,7 +21,7 @@ Keep every step in a script. You will rerun them many times.
 2. Swap its camera for a flat (orthographic) one at the same angle. Now one picture scrolls without bending.
 3. Render at four times the size in pieces, then shrink. That gives clean edges.
 4. Compare a few colours with the real game: ground, road, walls. If they differ, you missed something. Sky light and haze are the usual ones.
-5. `gfx.build()` turns the picture into tiles and palettes. View the result, not only the source. Square patches in flat areas mean neighbouring tiles use slightly different colours: lower `shared`.
+5. For the GBA, `gfx.build()` turns the picture into tiles and palettes. View the result, not only the source. Square patches in flat areas mean neighbouring tiles use slightly different colours: lower `shared`.
 
 **Things that cover the player.** Render the distance to the camera twice: once for the scenery, once for the space the player can be in. Pixels where scenery is nearer go on a second layer above the sprites.
 
@@ -27,13 +40,17 @@ Redraw at the new size. Shrinking a finished picture of pixel art or text by an 
 
 ## Lettering
 
-`gfx.font()` gives 8 x 8 letters with a dark edge, readable on anything. `gfx.word("TITLE", 4)` gives big letters for a title.
+`tiles.letters()` gives 8 x 8 letters as tiles. For the GBA, `gfx.font()` gives 8 x 8 letters with a dark edge, readable on anything. `gfx.word("TITLE", 4)` gives big letters for a title.
 
 ## Pictures beside the original
 
-Put both games in the same state and set the pictures side by side. For a web page, write the state into its storage before its scripts run, and add the style `*,*:after{animation-delay:-9s!important}`: headless Chrome often takes the picture before animated parts appear. `templates/proof/beside.py` does all of this. `tools/sheet.py` joins screenshots into one picture.
+Put both games in the same state and set the pictures side by side. For a web page, write the state into its storage before its scripts run, and add the style `*,*:after{animation-delay:-9s!important}`: headless Chrome often takes the picture before animated parts appear. `templates/example-2048/beside.py` does all of this. `tools/sheet.py` joins screenshots into one picture.
 
 ## Sound
+
+Beeps and short effects: `common/beep.h` plays tones on each console's own chip; the SNES plays samples, packed by `tools/samples.py`, which also turns recordings into samples for the Mega Drive. Write each effect as a short list of (pitch, frames) and step through it once a frame. Check them with `play.listen`: see `proving.md`.
+
+On the GBA:
 
 - Mono WAV at the mixer's rate: 18,157 Hz suits most games.
 - If the original makes its sounds in code, run that code to record them. The synth usually works in Node as it is.
