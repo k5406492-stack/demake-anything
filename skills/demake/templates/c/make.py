@@ -21,7 +21,7 @@ def rom(x): return ROOT / f"out/{NAME}.{END.get(x, x)}"
 def one(x):
     try:
         if x == "gba":
-            if subprocess.run(["cargo", "build", "--release"], cwd=ROOT / "gba").returncode: return False, "gba: cargo failed (see above)"
+            if subprocess.run(["cargo", "build", "--release"], cwd=ROOT / "gba", env=dict(os.environ, ZIG=build.zig() or "zig")).returncode: return False, "gba: cargo failed (see above)"
             rom(x).parent.mkdir(exist_ok=True); mkgba.convert(ROOT / "gba/target/thumbv4t-none-eabi/release/game", rom(x), TITLE); said = ""
         else:
             art, main = ROOT / "gen" / x, ROOT / MAIN.get(x, "gbdk")

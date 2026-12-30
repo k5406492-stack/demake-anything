@@ -1,0 +1,61 @@
+# What a new user does, on every system: check the tools, fetch the kits, start a small game, build it, prove it.
+name: check
+on:
+  push:
+    paths: ["skills/**", ".github/workflows/check.yml"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  starter:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, macos-15-intel, ubuntu-latest, ubuntu-24.04-arm]
+        consoles: ["gb gbc nes sms gg", "md", "snes", "gba"]
+    name: ${{ matrix.consoles }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install numpy pillow ziglang
+      - name: Mega Drive compiler
+        if: matrix.consoles == 'md' && runner.os != 'Windows'
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then brew install m68k-elf-gcc; else sudo apt-get update -qq && sudo apt-get install -y -qq gcc-m68k-linux-gnu; fi
+      - name: Rust
+        if: matrix.consoles == 'gba'
+        run: rustup toolchain install "$(sed -n 's/^channel = "\(.*\)"/\1/p' skills/demake/templates/gba/rust-toolchain.toml)" --profile minimal --component rust-src,clippy,rustfmt
+      - name: Check the tools and fetch the kits
+        run: python skills/demake/tools/doctor.py ${{ matrix.consoles }} --fetch
+      - name: Start a game
+        run: python skills/demake/tools/start.py game --consoles "${{ matrix.consoles }}"
+      - name: Pictures
+        if: matrix.consoles != 'gba'
+        working-directory: game
+        run: python bake/art.py
+      - name: Build
+        working-directory: game
+        run: |
+          python make.py
+          python -c "import hashlib,pathlib; [print(hashlib.sha256(f.read_bytes()).hexdigest()[:16], f.name) for f in sorted(pathlib.Path('out').glob('game.*'))]"
+      - name: Prove
+        working-directory: game
+        run: |
+          python proof/prove.py --pc --runs 60
+          python proof/prove.py
+      - name: Break the rules on purpose
+        working-directory: game
+        run: python proof/mutants.py

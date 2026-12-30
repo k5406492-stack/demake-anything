@@ -8,7 +8,7 @@ The console is chosen by the file name. Emulators are libretro cores: single fil
 Input files hold one line per change: "<frame> <keys>", for example "120 A+LEFT" or "180 NONE". Frame 1 is power-on.
 Telemetry is read from a block the game keeps in RAM (see references/proving.md).
 """
-import argparse, csv, ctypes as c, json, os, pickle, re, struct, subprocess, sys, tempfile, wave
+import argparse, csv, ctypes as c, json, os, pickle, platform, re, struct, subprocess, sys, tempfile, wave
 from pathlib import Path
 
 PAD = dict(B=0, Y=1, SELECT=2, START=3, UP=4, DOWN=5, LEFT=6, RIGHT=7, A=8, X=9, L=10, R=11)
@@ -23,6 +23,8 @@ CONSOLES = {
     ".md": ("genesis_plus_gx", 59.9227, True, {"A": "Y", "B": "B", "C": "A"}, {}),
     ".sfc": ("bsnes", 60.0988, False, {}, {}),
 }
+if sys.platform == "linux" and platform.machine() == "aarch64":                 # nobody hands out SameBoy for these computers
+    for k, model in ((".gb", "Game Boy"), (".gbc", "Game Boy Color")): CONSOLES[k] = ("mgba", 59.7275, False, {}, {"mgba_gb_model": model, "mgba_sgb_borders": "OFF"})
 SUFFIX = {".bin": ".md", ".gen": ".md", ".smc": ".sfc", ".elf": ".gba", "": ".gba"}
 MAGIC = b"DEMAKE02"
 

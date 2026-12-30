@@ -76,7 +76,7 @@ def state(words, big=False):
 
 
 def compiler():
-    zig = os.environ.get("ZIG") or shutil.which("zig")
+    zig = make.build.zig()
     return [zig, "cc"] if zig else [shutil.which("cc") or shutil.which("gcc") or sys.exit("no C compiler: set ZIG, or install one")]
 def build_player():
     if not LAYOUT: (ROOT / "out/proof").mkdir(parents=True, exist_ok=True); subprocess.run([*compiler(), "-O2", "-I", str(ROOT / "rules"), str(ROOT / "proof/player.c"), "-o", str(ROOT / "out/proof/player.exe")], check=True)

@@ -7,7 +7,7 @@ The console is chosen by the name of the ROM: .gb .gbc .nes .sms .gg .gen .sfc (
 Kits are looked for in $GBDK, $SGDK and $PVSNESLIB, then in ~/.demake. tools/doctor.py says what is missing.
 Each build defines one of CONSOLE_GB, CONSOLE_GBC, CONSOLE_NES, CONSOLE_SMS, CONSOLE_GG, CONSOLE_MD, CONSOLE_SNES.
 """
-import argparse, os, shutil, struct, subprocess, sys, tempfile
+import argparse, importlib.util, os, shutil, struct, subprocess, sys, tempfile
 from pathlib import Path
 
 KITS = dict(gbdk=("GBDK", ("bin/lcc.exe", "bin/lcc")), sgdk=("SGDK", ("inc/genesis.h",)), pvsneslib=("PVSNESLIB", ("devkitsnes/bin/816-tcc.exe", "devkitsnes/bin/816-tcc")))
@@ -22,6 +22,18 @@ def kit(name):
             for mark in marks:
                 if (Path(folder) / mark).exists(): return Path(folder).resolve()
     raise FileNotFoundError(f"{name} is missing. Set {var} to its folder, or run tools/doctor.py.")
+
+
+
+def zig():
+    """The Zig program: $ZIG, the one on the path, or the one from `pip install ziglang`. None if there is none."""
+    spec = importlib.util.find_spec("ziglang"); own = Path(spec.origin).parent / ("zig.exe" if os.name == "nt" else "zig") if spec and spec.origin else None
+    return os.environ.get("ZIG") or shutil.which("zig") or (str(own) if own and own.exists() else None)
+
+
+def m68k():
+    """How the names of the Mega Drive compiler's programs begin, on a Mac or Linux: Homebrew's m68k-elf-gcc, or Debian's and Ubuntu's gcc-m68k-linux-gnu."""
+    return os.environ.get("SGDK_PREFIX") or next((p for p in ("m68k-elf-", "m68k-linux-gnu-") if shutil.which(p + "gcc")), "m68k-elf-")
 
 
 def sh(cmd, cwd, env=None):
@@ -49,14 +61,15 @@ def gbdk(kind, files, includes, work, title, save, options):
 
 def sgdk(kind, files, includes, work, title, save, options):
     root = kit("sgdk"); here = root / "bin/gcc.exe"; own = os.name == "nt" and here.exists()
-    tool = lambda n: root / f"bin/{n}.exe" if own else os.environ.get("SGDK_PREFIX", "m68k-elf-") + n
-    flags = ["-DSGDK_GCC", "-DCONSOLE_MD", "-m68000", "-O2", "-Wall", "-Wextra", "-Wno-shift-negative-value", "-Wno-main", "-Wno-unused-parameter", "-fno-builtin", "-ffunction-sections", "-fdata-sections", "-fms-extensions", "-fomit-frame-pointer",
+    tool = lambda n: root / f"bin/{n}.exe" if own else m68k() + n
+    # The kit is written for the C of 2017, and its library holds code for its own compiler's last step (LTO), which another version cannot read.
+    flags = ["-std=gnu17", *([] if own else ["-fno-lto", "-fno-pic"]), "-DSGDK_GCC", "-DCONSOLE_MD", "-m68000", "-O2", "-Wall", "-Wextra", "-Wno-shift-negative-value", "-Wno-main", "-Wno-unused-parameter", "-fno-builtin", "-ffunction-sections", "-fdata-sections", "-fms-extensions", "-fomit-frame-pointer",
              "-I.", *(f"-I{i}" for i in includes), f"-I{root / 'inc'}", f"-I{root / 'res'}", f"-I{root / 'src'}", *([f"-B{root / 'bin'}"] if own else []), *options]
     (work / "out").mkdir(exist_ok=True); shutil.copy(root / "src/boot/sega.s", work / "sega.s"); said = []
     sh([tool("gcc"), *flags, "-c", root / "src/boot/rom_head.c", "-o", "head.o"], work); sh([tool("objcopy"), "-O", "binary", "head.o", "out/rom_head.bin"], work)
     sh([tool("gcc"), "-x", "assembler-with-cpp", "-Wa,--register-prefix-optional,--bitwise-or", *flags, "-c", "sega.s", "-o", "sega.o"], work)
     for f in files: said.append(sh([tool("gcc"), *flags, "-c", f.name, "-o", f.stem + ".o"], work))
-    sh([tool("gcc"), "-m68000", *([f"-B{root / 'bin'}"] if own else []), "-n", "-T", root / "md.ld", "-nostdlib", "sega.o", *(f.stem + ".o" for f in files), root / "lib/libmd.a", *([root / "lib/libgcc.a"] if own else ["-lgcc"]), "-o", "game.elf", "-Wl,--gc-sections"], work)
+    sh([tool("gcc"), "-m68000", *([f"-B{root / 'bin'}"] if own else ["-fno-lto", "-fno-use-linker-plugin", "-static"]), "-n", "-T", root / "md.ld", "-nostdlib", "sega.o", *(f.stem + ".o" for f in files), root / "lib/libmd.a", root / "lib/libgcc.a", "-o", "game.elf", "-Wl,--gc-sections"], work)
     sh([tool("objcopy"), "-O", "binary", "game.elf", "game.bin"], work); b = bytearray((work / "game.bin").read_bytes()); b += bytes(-len(b) % 131072)
     name = title.upper()[:48].ljust(48).encode("ascii", "replace"); b[0x110:0x120] = b"(C)DEMAKE       "; b[0x120:0x150] = name; b[0x150:0x180] = name; b[0x1a4:0x1a8] = struct.pack(">I", len(b) - 1)
     b[0x1b0:0x1bc] = b"RA\xf8\x20" + struct.pack(">2I", 0x200001, 0x203fff) if save else b" " * 12
