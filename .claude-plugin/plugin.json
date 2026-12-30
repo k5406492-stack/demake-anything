@@ -1,6 +1,6 @@
 {
   "name": "demake",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Turn an existing game into a game for a real old console (Game Boy, Game Boy Color, Game Boy Advance, NES, SNES, Master System, Game Gear, Mega Drive), with measured proof that it plays like the original.",
   "author": { "name": "k5406492-stack", "url": "https://github.com/k5406492-stack" },
   "homepage": "https://github.com/k5406492-stack/demake-anything",
