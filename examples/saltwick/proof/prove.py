@@ -187,7 +187,7 @@ def on_pc(job):
 
 
 def main():
-    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument("consoles", nargs="*"); a.add_argument("--runs", type=int, default=24); a.add_argument("--seconds", type=int, default=300); a.add_argument("--seed", type=int, default=300); a.add_argument("--pc", action="store_true"); o = a.parse_args(); workers = max(2, (os.cpu_count() or 4) - 2)
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument("consoles", nargs="*"); a.add_argument("--runs", type=int, default=24); a.add_argument("--seconds", type=int, default=300); a.add_argument("--seed", type=int, default=11); a.add_argument("--pc", action="store_true"); o = a.parse_args(); workers = max(2, (os.cpu_count() or 4) - 2)
     if o.pc:
         trace = rules_on_pc(); build_player()
         with ThreadPoolExecutor(workers) as pool: got = list(pool.map(on_pc, [(n, o.seed + n, o.seconds * 60, trace) for n in range(o.runs)]))

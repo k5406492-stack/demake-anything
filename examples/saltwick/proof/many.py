@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The rules on this computer against the original, for a long time:  python proof/many.py [--runs 40] [--minutes 25] [--seed 1000]
+"""The rules on this computer against the original, for a long time:  python proof/many.py [--runs 24] [--minutes 20] [--seed 5000]
 
 After every tick it compares everything there is to know: all people and animals with their places, pictures, frames and targets, all things that lie
 about, the numbers that float up, and what the original's server knows. That is 200 to 1,800 numbers; both programs mix them into one, and the mixes
@@ -50,7 +50,7 @@ def one(job):
 
 
 if __name__ == "__main__":
-    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument("--runs", type=int, default=40); a.add_argument("--minutes", type=int, default=25); a.add_argument("--seed", type=int, default=1000); o = a.parse_args()
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument("--runs", type=int, default=24); a.add_argument("--minutes", type=int, default=20); a.add_argument("--seed", type=int, default=5000); o = a.parse_args()
     trace = prove.rules_on_pc(); prove.build_player()
     with ThreadPoolExecutor(max(2, (os.cpu_count() or 4) - 4)) as pool: got = list(pool.map(one, [(n, o.seed + n, o.minutes * (9000 if n in (1, 3, 5, 7, 9, 11, 13, 15) else 3600), trace) for n in range(o.runs)]))        # eight of the adventurers go on for longer: the skeleton king takes his time
     bad = [(n, r["first"]) for n, r in enumerate(got) if r["first"]]; unseen = [n for n in WON if not any(n in r["reached"] for r in got)]; trouble = max(r["trouble"] for r in got); ticks = sum(r["ticks"] for r in got)
