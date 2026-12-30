@@ -1,0 +1,28 @@
+# The beach of Saltwick, made for this game and free to use. How to write one: python tools/tune.py --help
+tempo 92
+steps 4
+loop 1
+lead   hold 9
+second pluck 6
+bass   hold 10
+drums  5
+
+lead:   f#5 - - - - - e5 - d5 - - - a4 - - - | b4 - - - - - d5 - f#5 - - - - - . . | g5 - - - - - f#5 - d5 - - - b4 - - - | c#5 - - - - - e5 - - - - - . . . .
+second: d4 . a4 . f#5 . a4 . d5 . a4 . f#5 . a4 . | b3 . f#4 . d5 . f#4 . b4 . f#4 . d5 . f#4 . | g4 . d5 . b5 . d5 . g5 . d5 . b5 . d5 . | a4 . e5 . c#6 . e5 . a5 . e5 . c#6 . e5 .
+bass:   d3 - - - - . d3 - a2 - - - . . a2 - | b2 - - - - . b2 - f#3 - - - . . f#3 - | g2 - - - - . g2 - d3 - - - . . d3 - | a2 - - - - . a2 - e3 - - - . . e3 -
+drums:  k . . h . . h . s . . h . . h . | k . . h . . h . s . . h . . h . | k . . h . . h . s . . h . . h . | k . . h . . h . s . . h . h h .
+
+lead:   f#5 - - - - - a5 - f#5 - - - d5 - - - | c#5 - - - - - a4 - c#5 - - - - - . . | b4 - - - d5 - - - g5 - - - f#5 - - - | e5 - - - - - - - - - - - . . . .
+second: d4 . a4 . f#5 . a4 . d5 . a4 . f#5 . a4 . | f#4 . c#5 . a5 . c#5 . f#5 . c#5 . a5 . c#5 . | g4 . d5 . b5 . d5 . g5 . d5 . b5 . d5 . | a4 . e5 . c#6 . e5 . a5 . e5 . c#6 . e5 .
+bass:   d3 - - - - . d3 - a2 - - - . . a2 - | f#3 - - - - . f#3 - c#3 - - - . . c#3 - | g2 - - - - . g2 - d3 - - - . . d3 - | a2 - - - - . a2 - e3 - - - . . e3 -
+drums:  k . . h . . h . s . . h . . h . | k . . h . . h . s . . h . . h . | k . . h . . h . s . . h . . h . | k . . h . . h . s . . h . h h .
+
+lead:   d5 - b4 - g4 - b4 - d5 - - - g5 - - - | e5 - c#5 - a4 - c#5 - e5 - - - a5 - - - | f#5 - - - - - c#5 - a4 - - - c#5 - - - | d5 - - - - - f#5 - b5 - - - a5 - - -
+second: g4 . d5 . b5 . d5 . g5 . d5 . b5 . d5 . | a4 . e5 . c#6 . e5 . a5 . e5 . c#6 . e5 . | f#4 . c#5 . a5 . c#5 . f#5 . c#5 . a5 . c#5 . | b3 . f#4 . d5 . f#4 . b4 . f#4 . d5 . f#4 .
+bass:   g2 - - - - . g2 - d3 - - - . . d3 - | a2 - - - - . a2 - e3 - - - . . e3 - | f#3 - - - - . f#3 - c#3 - - - . . c#3 - | b2 - - - - . b2 - f#3 - - - . . f#3 -
+drums:  k . . h . . h . s . . h . . h . | k . . h . . h . s . . h . . h . | k . . h . . h . s . . h . . h . | k . . h . . h . s . . h . h h .
+
+lead:   g5 - - - e5 - - - b4 - - - e5 - - - | d5 - - - b4 - - - g4 - - - b4 - - - | a4 - - - c#5 - - - e5 - - - g5 - - - | e5 - - - - - c#5 - a4 - - - . . . .
+second: e4 . b4 . g5 . b4 . e5 . b4 . g5 . b4 . | g4 . d5 . b5 . d5 . g5 . d5 . b5 . d5 . | a4 . e5 . c#6 . e5 . a5 . e5 . c#6 . e5 . | a4 . e5 . c#6 . e5 . a5 . e5 . c#6 . e5 .
+bass:   e3 - - - - . e3 - b2 - - - . . b2 - | g2 - - - - . g2 - d3 - - - . . d3 - | a2 - - - - . a2 - e3 - - - . . e3 - | a2 - - - - . a2 - e3 - - - . . e3 -
+drums:  k . . h . . h . s . . h . . h . | k . . h . . h . s . . h . . h . | k . . h . . h . s . . h . . h . | k . . h . . h . s . . h . h h .

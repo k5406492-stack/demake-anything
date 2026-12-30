@@ -30,7 +30,13 @@ The browser's [dinosaur game](examples/dino-runner), on the Mega Drive, made by 
 |---|---|
 | ![](examples/dino-runner/media/day.png) | ![](examples/dino-runner/media/night.png) |
 
-To play, download [racing.gba](examples/kenney-racing/racing.gba), [dino.gen](examples/dino-runner/dino.gen) or a [2048](examples/2048) and open it in an emulator.
+[BrowserQuest](examples/saltwick), an online adventure, as a game for one player on the Mega Drive. This is its first part, the village and the beach:
+
+| | |
+|---|---|
+| ![](examples/saltwick/media/village.png) | ![](examples/saltwick/media/beach.png) |
+
+To play, download [racing.gba](examples/kenney-racing/racing.gba), [dino.gen](examples/dino-runner/dino.gen), [saltwick.gen](examples/saltwick/saltwick.gen) or a [2048](examples/2048) and open it in an emulator.
 
 ## Install
 
@@ -70,6 +76,7 @@ You need Python 3.12 or newer with NumPy and Pillow. Each console also needs its
 | [Racing](examples/kenney-racing) | 3D and physics on a chip with neither | 0 of 36,000 | Speed within 0.0004 (top speed 1.5), heading within 0.1 degrees, path 0.98 units apart on average (the truck is 1.4 long) |
 | [2048](examples/2048) | Eight consoles, some of which cannot redraw their screen in one frame | 0 of 1,199,280 | Identical: board, score, messages and every tile, on every frame |
 | [Dinosaur runner](examples/dino-runner) | Made by an agent with the skill and no help along the way, console choice included | 0 of 429,936 | Identical: 37 values, on every frame |
+| [Saltwick](examples/saltwick) (BrowserQuest) | A web page and its server, both inside one console | 18,667 of 838,315 | Identical: every person, animal and thing, after every step |
 
 Paths in a racing game can't match exactly: every wall hit magnifies tiny differences, even between two runs of the original. The [Racing page](examples/kenney-racing) shows how much.
 
@@ -88,10 +95,11 @@ Paths in a racing game can't match exactly: every wall hit magnifies tiny differ
 
 - Racing: art and original game by [Kenney](https://kenney.nl) (CC0 and MIT); three.js version by [mrdoob](https://github.com/mrdoob/Starter-Kit-Racing) (MIT).
 - Dinosaur runner by the Chromium authors (BSD), taken from [wayou/t-rex-runner](https://github.com/wayou/t-rex-runner).
+- Saltwick: BrowserQuest by [Little Workshop](http://www.littleworkshop.fr) and [Mozilla](https://github.com/mozilla/BrowserQuest) (code MPL 2.0, pictures, sounds and texts CC BY-SA 3.0). Not made or endorsed by them.
 - 2048 by [Gabriele Cirulli](https://github.com/gabrielecirulli/2048) (MIT), drawn with Intel's Clear Sans font (Apache 2.0).
 - The games are built with [agb](https://agbrs.dev) (Game Boy Advance, MPL 2.0), [GBDK-2020](https://github.com/gbdk-2020/gbdk-2020) (Game Boy, NES, Master System, Game Gear; several open licences), [SGDK](https://github.com/Stephane-D/SGDK) (Mega Drive, MIT), [PVSnesLib](https://github.com/alekmaul/pvsneslib) (Super Nintendo, MIT) and [Zig](https://ziglang.org) (MIT).
 - The tests run on [mGBA](https://mgba.io) (MPL 2.0), [SameBoy](https://sameboy.github.io) (MIT), [Mesen](https://github.com/libretro/Mesen) and [bsnes](https://github.com/libretro/bsnes-libretro) (GPL 3.0), and [Genesis Plus GX](https://github.com/libretro/Genesis-Plus-GX) (not for commercial use), as [libretro](https://www.libretro.com) cores.
 
 Neither the kits nor the emulators are included here. The skill downloads them from their makers.
 
-The code here is under the [MIT licence](LICENSE). Not connected with or endorsed by Nintendo or Sega. Console names are trademarks of their owners.
+The code here is under the [MIT licence](LICENSE), except in the examples that have a licence file of their own. Not connected with or endorsed by Nintendo or Sega. Console names are trademarks of their owners.

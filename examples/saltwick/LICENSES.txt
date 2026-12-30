@@ -1,0 +1,22 @@
+What this game is made from, whose it is, and under which licence. Hand it over with the ROM: most licences ask for that.
+
+The original: BrowserQuest, https://github.com/mozilla/BrowserQuest, commit af32d247cac3495ca430d0effbb88dd5f3250b2c
+  Created by Little Workshop (http://www.littleworkshop.fr): Franck Lecollinet and Guillaume Lecollinet, for Mozilla.
+  Its code is under the Mozilla Public License 2.0:   http://mozilla.org/MPL/2.0/
+  Its content is under CC BY-SA 3.0:                  http://creativecommons.org/licenses/by-sa/3.0/
+
+This version is not made or endorsed by Little Workshop or Mozilla.
+
+The code in this folder (rules/, md/, bake/, proof/, make.py, fetch_original.py) follows the original's and is under the same licence:
+  This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+  common/ and tools/ come from the demake skill and are under its MIT licence (LICENSE at the top of this repository).
+
+The world, the pictures, the sounds and the texts are the original's, changed for this console: fewer colours, some parts redrawn, sounds with
+fewer numbers a second and more even in loudness, some lines rewritten. They are under CC BY-SA 3.0, and so are the pictures in media/, everything in
+gen/ and the ROM's content. You may share and change them if you name the makers above and keep this licence.
+
+Made new for this game: the two tunes in music/ (CC0, free for any use), the small letters, the title and the bar at the bottom (CC BY-SA 3.0 with
+the rest).
+
+The ROM contains parts of its building kit: SGDK (MIT, Copyright (c) Stephane Dallongeville, https://github.com/Stephane-D/SGDK).

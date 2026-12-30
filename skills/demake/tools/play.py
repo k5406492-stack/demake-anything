@@ -176,7 +176,7 @@ def work(job):
         if save and Path(save).exists(): own.write_bytes(Path(save).read_bytes())
         g = Core(job["rom"], folder); at, size = g.memory(0)
         if save and Path(save).exists() and at: b = Path(save).read_bytes()[:size]; c.memmove(at, b, len(b))
-        g.hold(keys.get(0, ()))
+        g.hold(keys.get(0, ())); mind = subprocess.Popen(job["player"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) if job["player"] else None; does = {}
         for f in range(1, job["frames"] + 1):
             if f in keys: g.hold(keys[f])
             crash = next((t for t in g.said if "FATAL" in t.upper() or "panicked" in t), None)
@@ -188,6 +188,11 @@ def work(job):
                 if block:
                     g.ram(); b = g.read(*block); e = ">" if g.big else "<"; n, live = struct.unpack_from(e + "2I", b, 8); at = 16 + 4 * n * (live & 1)
                     rows.append((f, b[at:at + 4 * n]) if job["raw"] else [f, *struct.unpack_from(f"{e}{n}i", b, at)])
+                    if mind and f not in keys:
+                        mind.stdin.write(f"{f} " + " ".join(map(str, struct.unpack_from(f"{e}{n}I", b, at))) + "\n"); mind.stdin.flush(); said = mind.stdout.readline().split()
+                        if not said: raise RuntimeError("the player stopped answering")
+                        g.hold([] if said == ["NONE"] else said[0].split("+")); does[f + 1] = said[0]
+        if mind: mind.stdin.close(); mind.wait(20); (out / "played.txt").write_text("".join(f"{f} {k}\n" for f, k in does.items() if does.get(f - 1) != k))
         if job["sound"]:
             with wave.open(str(job["sound"]), "wb") as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(g.rate); w.writeframes(bytes(g.sound))
         if save:
@@ -199,11 +204,12 @@ def work(job):
     return rows
 
 
-def run(rom, frames, out, input_file=None, shots=(), every=0, telemetry=False, keys=None, save=None, sound=None, raw=False, timeout=None):
+def run(rom, frames, out, input_file=None, shots=(), every=0, telemetry=False, keys=None, save=None, sound=None, raw=False, timeout=None, player=None):
     """Play a ROM. Returns telemetry rows as [frame, word0, word1, ...] (signed 32-bit), or (frame, bytes) with raw=True.
-    `keys` is {frame: names}, `save` a file carried from run to run, `sound` a .wav to write. Safe to call from many threads."""
+    `keys` is {frame: names}, `save` a file carried from run to run, `sound` a .wav to write. Safe to call from many threads.
+    `player` is a program that plays: after every frame it gets a line "frame word0 word1 ..." and answers with the keys for the next one, "A+LEFT" or "NONE". They end up in out/played.txt."""
     keys = {f: sorted(k) for f, k in (keys if keys is not None else parse_input(input_file)).items()}
-    job = dict(rom=str(Path(rom).resolve()), frames=frames, out=str(Path(out).resolve()), shots=list(shots), every=every, telemetry=telemetry, keys=keys, save=str(save) if save else None, sound=str(Path(sound).resolve()) if sound else None, raw=raw)
+    job = dict(rom=str(Path(rom).resolve()), frames=frames, out=str(Path(out).resolve()), shots=list(shots), every=every, telemetry=telemetry, keys=keys, save=str(save) if save else None, sound=str(Path(sound).resolve()) if sound else None, raw=raw, player=[str(a) for a in player] if player else None)
     core_file(CONSOLES[console(rom)][0])
     p = subprocess.run([sys.executable, __file__, "--job"], input=pickle.dumps(job), capture_output=True, timeout=timeout or 60 + frames / 30)
     if p.returncode or not p.stdout.startswith(b"ROWS"):

@@ -11,7 +11,9 @@
      Master System, Game Gear     tone 1      tone 2      tone 3      noise
      Mega Drive                   FM 1        FM 2        FM 3        PSG noise, and beep() has a voice of its own
      Super Nintendo               samples, played by the kit's own driver; it keeps time by itself
-   Mega Drive: this talks to the FM chip directly, so it cannot go with the kit's Z80 drivers (XGM2_playPCM). */
+   Mega Drive: this talks to the FM chip directly, so it cannot go with the kit's music drivers (XGM2_playPCM).
+   Recorded sounds go through the kit's plain sample player instead: #define MUSIC_BESIDE_PCM before this file, call music_open() and then
+   Z80_loadDriver(Z80_DRIVER_PCM, TRUE), and play them with SND_PCM_startPlay. */
 #ifndef MUSIC_H
 #define MUSIC_H
 #include "tune.h"
@@ -86,6 +88,11 @@ static const u8 music_drum[3] = {0xE6, 0xE5, 0xE4};
 static const u8 music_hold[24] = {1, 2, 1, 1, 34, 40, 0, 0, 31, 31, 28, 28, 8, 8, 4, 4, 0, 0, 0, 0, 0x26, 0x26, 0x1A, 0x1A};
 static const u8 music_pluck[24] = {1, 3, 1, 1, 30, 38, 0, 0, 31, 31, 31, 31, 14, 16, 9, 9, 6, 6, 7, 7, 0x4A, 0x4A, 0x3A, 0x3A};
 static void music_fm(u8 reg, u8 value) { YM2612_writeReg(0, reg, value); }
+#ifdef MUSIC_BESIDE_PCM                                                     /* the sample player sends its bytes to the register that was named last, so that must be its own again */
+#define MUSIC_GIVES_BACK() YM2612_write(0, 0x2A)
+#else
+#define MUSIC_GIVES_BACK()
+#endif
 static void music_open(void) { beep_open(); Z80_requestBus(TRUE); YM2612_reset(); Z80_releaseBus(); }
 static void music_patch(u8 v) {
     const u8 *p = music_on->pluck[v] ? music_pluck : music_hold; u8 i, o;
@@ -150,7 +157,7 @@ static void music_stop(void) {
     music_loud[3] = 0; music_volume(3);
 #endif
 #ifdef CONSOLE_MD
-    Z80_releaseBus();
+    MUSIC_GIVES_BACK(); Z80_releaseBus();
 #endif
     music_on = 0;
 }
@@ -159,7 +166,7 @@ static void music_play(const tune_t *tune) {
     music_stop(); music_on = tune;
     for (v = 0; v != 4; v++) { music_at[v] = tune->voice[v]; music_left[v] = 1; music_note[v] = 0; }
 #ifdef CONSOLE_MD
-    Z80_requestBus(TRUE); for (v = 0; v != 3; v++) music_patch(v); Z80_releaseBus();
+    Z80_requestBus(TRUE); for (v = 0; v != 3; v++) music_patch(v); MUSIC_GIVES_BACK(); Z80_releaseBus();
 #endif
 }
 static void music_tick(void) {
@@ -180,7 +187,7 @@ static void music_tick(void) {
     if (MUSIC_LENDS && music_beeped && !beep_left && music_note[1]) music_start(1);     /* the sound is over: the voice takes up its note again */
     music_beeped = beep_left;
 #ifdef CONSOLE_MD
-    Z80_releaseBus();
+    MUSIC_GIVES_BACK(); Z80_releaseBus();
 #endif
 }
 #endif

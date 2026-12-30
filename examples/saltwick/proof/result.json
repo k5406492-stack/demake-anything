@@ -1,0 +1,20 @@
+{
+ "seed": 300,
+ "runs": 24,
+ "seconds": 300,
+ "consoles": {
+  "md": {
+   "states": 838315,
+   "keys": 24435,
+   "late": 18667,
+   "lost": 1,
+   "wrong": 0,
+   "trouble": 0,
+   "different": 0,
+   "rules_different": 0,
+   "most_kills": 36,
+   "most_damage": 1856,
+   "not_reached": []
+  }
+ }
+}

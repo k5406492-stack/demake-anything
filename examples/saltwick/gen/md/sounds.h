@@ -1,0 +1,17 @@
+/* Made by bake/sound.py. */
+extern const unsigned char sound_loot[8960];
+extern const unsigned char sound_hit1[1536];
+extern const unsigned char sound_hit2[1536];
+extern const unsigned char sound_hurt[768];
+extern const unsigned char sound_heal[5120];
+extern const unsigned char sound_revive[26368];
+extern const unsigned char sound_death[12800];
+extern const unsigned char sound_power[8448];
+extern const unsigned char sound_achievement[11520];
+extern const unsigned char sound_kill1[5376];
+extern const unsigned char sound_kill2[4608];
+extern const unsigned char sound_noloot[9216];
+extern const unsigned char sound_teleport[8192];
+extern const unsigned char sound_chest[3584];
+extern const unsigned char sound_npc[3328];
+extern const unsigned char sound_npc_end[4864];

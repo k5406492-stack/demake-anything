@@ -20,6 +20,7 @@ It also counts late frames (the tick must rise by 1 every frame), checks that th
 - **`TOLERANCE`**, for real-time games: how far apart a value may be. Leave it empty for whole-number games.
 - **`REACH`:** a win, a loss, the fullest board, a crash into a wall. A proof that never saw them says nothing about them.
 - **`choose()` in `proof/player.c`**, a player that plays well. It sees the state and plays on the PC; the console gets the same keys on the same ticks. Random keys seldom win anything. Every other run is still random.
+- **A player that watches the console**, for a game that may take two steps in one picture: planned keys then arrive a step early or late, and the player on the PC loses its way. `play.run(..., player=[program])` gives your program the console's state after every frame and presses what it answers. `examples/saltwick/proof/player.c` plays this way.
 - **`proof/mutants.py`:** one broken rule for each rule that matters. All must be caught.
 
 Start with `python proof/prove.py --pc --runs 200`: the rules on the PC against the original, with no console. Go on to the ROM when that is clean.
