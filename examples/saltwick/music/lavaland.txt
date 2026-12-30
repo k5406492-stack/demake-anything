@@ -1,0 +1,28 @@
+# The mountains of fire, made for this game and free to use. How to write one: python tools/tune.py --help
+tempo 126
+steps 4
+loop 1
+lead   hold 9
+second pluck 6
+bass   hold 11
+drums  6
+
+lead:   g4 - - - c5 - - - eb5 - - - - - d5 - | c5 - - - g4 - - - eb4 - - - g4 - - - | ab4 - - - c5 - - - f5 - - - - - eb5 - | d5 - - - - - - - - - . . . . . .
+second: c4 . eb4 . g4 . eb4 . c4 . eb4 . g4 . eb4 . | c4 . eb4 . g4 . eb4 . c4 . eb4 . g4 . eb4 . | ab4 . c5 . eb5 . c5 . ab4 . c5 . eb5 . c5 . | g4 . b4 . d5 . b4 . g4 . b4 . d5 . b4 .
+bass:   c3 . c3 . c3 . c3 . c3 . c3 . g3 . g3 . | c3 . c3 . c3 . c3 . c3 . c3 . g3 . g3 . | ab2 . ab2 . ab2 . ab2 . ab2 . ab2 . eb3 . eb3 . | g2 . g2 . g2 . g2 . g2 . g2 . d3 . d3 .
+drums:  k . h . s . h . k . k . s . h . | k . h . s . h . k . k . s . h h | k . h . s . h . k . k . s . h . | k . h . s . h . k . k . s . h h
+
+lead:   g4 - - - c5 - - - g5 - - - - - f5 - | eb5 - - - bb4 - - - g4 - - - bb4 - - - | c5 - - - eb5 - - - ab5 - - - - - g5 - | g5 - - - - - - - - - . . . . . .
+second: c4 . eb4 . g4 . eb4 . c4 . eb4 . g4 . eb4 . | eb4 . g4 . bb4 . g4 . eb4 . g4 . bb4 . g4 . | ab4 . c5 . eb5 . c5 . ab4 . c5 . eb5 . c5 . | g4 . b4 . d5 . b4 . g4 . b4 . d5 . b4 .
+bass:   c3 . c3 . c3 . c3 . c3 . c3 . g3 . g3 . | eb3 . eb3 . eb3 . eb3 . eb3 . eb3 . bb3 . bb3 . | ab2 . ab2 . ab2 . ab2 . ab2 . ab2 . eb3 . eb3 . | g2 . g2 . g2 . g2 . g2 . g2 . d3 . d3 .
+drums:  k . h . s . h . k . k . s . h . | k . h . s . h . k . k . s . h h | k . h . s . h . k . k . s . h . | k . h . s . h . k . k . s . h h
+
+lead:   ab5 - - - - - g5 - f5 - - - c5 - - - | eb5 - - - - - d5 - c5 - - - g4 - - - | f5 - - - ab5 - - - c6 - - - ab5 - - - | b5 - - - - - g5 - d5 - - - - - . .
+second: f4 . ab4 . c5 . ab4 . f4 . ab4 . c5 . ab4 . | c4 . eb4 . g4 . eb4 . c4 . eb4 . g4 . eb4 . | f4 . ab4 . c5 . ab4 . f4 . ab4 . c5 . ab4 . | g4 . b4 . d5 . b4 . g4 . b4 . d5 . b4 .
+bass:   f2 . f2 . f2 . f2 . f2 . f2 . c3 . c3 . | c3 . c3 . c3 . c3 . c3 . c3 . g3 . g3 . | f2 . f2 . f2 . f2 . f2 . f2 . c3 . c3 . | g2 . g2 . g2 . g2 . g2 . g2 . d3 . d3 .
+drums:  k . h . s . h . k . k . s . h . | k . h . s . h . k . k . s . h h | k . h . s . h . k . k . s . h . | k . h . s . h . k . k . s . h h
+
+lead:   c6 - - - ab5 - - - eb5 - - - c5 - - - | d5 - - - f5 - - - bb5 - - - - - ab5 - | g5 - - - f5 - - - d5 - - - b4 - - - | c5 - - - - - - - - - - - . . . .
+second: ab4 . c5 . eb5 . c5 . ab4 . c5 . eb5 . c5 . | bb4 . d5 . f5 . d5 . bb4 . d5 . f5 . d5 . | g4 . b4 . d5 . b4 . g4 . b4 . d5 . b4 . | c4 . eb4 . g4 . eb4 . c4 . eb4 . g4 . eb4 .
+bass:   ab2 . ab2 . ab2 . ab2 . ab2 . ab2 . eb3 . eb3 . | bb2 . bb2 . bb2 . bb2 . bb2 . bb2 . f3 . f3 . | g2 . g2 . g2 . g2 . g2 . g2 . d3 . d3 . | c3 . c3 . c3 . c3 . c3 . c3 . g3 . g3 .
+drums:  k . h . s . h . k . k . s . h . | k . h . s . h . k . k . s . h h | k . h . s . h . k . k . s . h . | k . h . s . h . k . k . s . h h

@@ -1,4 +1,4 @@
-/* The original's own sounds, one at a time, and two tunes. The sounds are played by the second processor, the tunes from here. */
+/* The original's own sounds, one at a time, and seven tunes. The sounds are played by the second processor, the tunes from here. */
 #ifndef SOUND_H
 #define SOUND_H
 #define MUSIC_BESIDE_PCM
@@ -31,9 +31,10 @@ static void sound_plays(u16 s) {                        /* of several that begin
 }
 static void sound_hush(void) { music_stop(); SND_PCM_stopPlay(); sound_left = 0; tune_now = 0; }        /* sound_tick begins the tune again */
 static void sound_tick(void) {
+    static const tune_t *const tunes[7] = {TUNE_VILLAGE, TUNE_BEACH, TUNE_FOREST, TUNE_CAVE, TUNE_DESERT, TUNE_LAVALAND, TUNE_BOSS};
     if (sound_left) sound_left--;
     u8 want = game.playing ? game.music : 1;              /* the title has the village's tune too */
-    if (tune_now != want) { tune_now = want; if (tune_now == 1) music_play(TUNE_VILLAGE); else if (tune_now == 2) music_play(TUNE_BEACH); else music_stop(); }
+    if (tune_now != want) { tune_now = want; if (want) music_play(tunes[want - 1]); else music_stop(); }
     music_tick();
 }
 #endif

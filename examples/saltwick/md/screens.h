@@ -23,14 +23,16 @@ static void bar_tick(u8 won_now) {
     if (bar_hp != full) { for (i = 0; i < 10; i++) { u16 a = full > i * 8 ? full - i * 8 : 0, b = bar_hp == NONE ? 99 : bar_hp > i * 8 ? bar_hp - i * 8 : 0; if (a > 8) a = 8; if (b > 8 && b != 99) b = 8; if (a != b) bar_piece(3 + i, 6 + (a << 1)); } bar_hp = full; }
 }
 static void bar_icons(void) {                           /* what the player holds and wears */
-    picture(game.weapon == 3 ? F_ITEM_AXE : game.weapon == 2 ? F_ITEM_SWORD2 : F_ITEM_SWORD1, IDLE, 0, 0, 114, 208, 1); picture(game.armor == 3 ? F_ITEM_MAILARMOR : game.armor == 2 ? F_ITEM_LEATHERARMOR : F_ITEM_CLOTHARMOR, IDLE, 0, 0, 136, 208, 1);
+    picture(game.weapon ? F_ITEM_SWORD1 + game.weapon - 1 : F_ITEM_SWORD1, IDLE, 0, 0, 114, 208, 1); picture(F_ITEM_CLOTHARMOR + game.armor - 1, IDLE, 0, 0, 136, 208, 1);
 }
 /* The whole screen in the window layer. Its letters take the figures' place, which are sent again afterwards. */
 static void page_line(u16 n, u16 *tile, u16 x, u16 y) { const words_t *w = &page_lines[n]; VDP_loadTileData(page_tiles + (w->at << 3), *tile, w->w, DMA); VDP_fillTileMapRectInc(WINDOW, BAR_ATTR(*tile), x, y, w->w, 1); *tile += w->w; }
-static void page_open(void) {
+#define ON_A_PAGE 10
+static void page_open(u8 page) {                        /* page: 0 or 1 */
     static const u32 dark[8] = {0x11111111UL * INK_COLOUR, 0x11111111UL * INK_COLOUR, 0x11111111UL * INK_COLOUR, 0x11111111UL * INK_COLOUR, 0x11111111UL * INK_COLOUR, 0x11111111UL * INK_COLOUR, 0x11111111UL * INK_COLOUR, 0x11111111UL * INK_COLOUR};
     u16 t = T_FIG, i; go_dark(); VDP_clearSprites(); VDP_updateSprites(1, DMA); VDP_loadTileData(dark, t, 1, DMA); VDP_fillTileMapRect(WINDOW, BAR_ATTR(t), 0, 0, 40, 28); t++;
-    page_line(0, &t, 2, 1); page_line(1, &t, 17, 1); for (i = 0; i < WON_MANY; i++) { u8 yes = game.won >> won_ids[i] & 1; page_line(2 + i * 2 + !yes, &t, 2, 4 + (i << 1)); page_line(2 + WON_MANY * 2 + i * 2 + !yes, &t, 17, 4 + (i << 1)); }
+    page_line(0, &t, 2, 1); page_line(1, &t, 17, 1); page_line(2, &t, 2, 25);
+    for (i = page * ON_A_PAGE; i < WON_MANY && i < (page + 1) * ON_A_PAGE; i++) { u8 yes = game.won >> won_ids[i] & 1; u16 y = 4 + ((i - page * ON_A_PAGE) << 1); page_line(3 + i * 2 + !yes, &t, 2, y); page_line(3 + WON_MANY * 2 + i * 2 + !yes, &t, 17, y); }
     if (t > T_BAR) game.trouble |= 2;
     VDP_setWindowOnBottom(28); VDP_setEnable(TRUE);
 }

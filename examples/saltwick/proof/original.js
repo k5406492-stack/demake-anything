@@ -3,18 +3,20 @@
 //     D  everything there is to know about this moment, for finding a difference. Started as `original.js deep`, it answers with one number
 //        made of all of that, and otherwise with what the console's state has too
 // Stood in for: the page, the canvas, the network (a message arrives as soon as the code that sent it is done), the clock and its timers,
-// sound (it notes what is played), and Math.random. The world is the village and the beach: gen/world_*.json, cut out of the original's map
-// by bake/world.py. The pad is at the end: it turns buttons into the clicks a mouse would make. No rule of the game is written here.
+// sound (it notes what is played), and Math.random. The world is the original's own, from its two map files. The pad is at the end: it turns buttons into the clicks a mouse would make. No rule of the game is written here.
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.join(__dirname, ".."), REF = path.join(ROOT, "ref"), read = f => fs.readFileSync(f, "utf8"), T0 = 1000000, SEED = 1;
 const UP = 1, RIGHT = 2, DOWN = 4, LEFT = 8, ACT = 16, START = 32;
 const scripts = {}, compile = f => scripts[f] ||= new vm.Script(read(f), { filename: f }), quiet = () => {}, log = { info: quiet, debug: quiet, error: quiet };
 const wrapped = {}, compileModule = f => wrapped[f] ||= vm.compileFunction ? new vm.Script(`(function (exports, require, module) {${read(f)}\n})`, { filename: f }) : 0;
-const WORLD = { client: read(path.join(ROOT, "gen/world_client.json")), server: read(path.join(ROOT, "gen/world_server.json")) }, PLAYER_ID = 5420;
+const WORLD = { client: read(path.join(REF, "client/maps/world_client.json")), server: read(path.join(REF, "server/maps/world_server.json")) }, PLAYER_ID = 5420;
 const SOUNDS = ["loot", "hit", "hurt", "heal", "revive", "death", "firefox", "achievement", "kill", "noloot", "teleport", "chest", "npc", "npc-end"];
-const NOTES = ["Welcome to BrowserQuest!", "Welcome back to BrowserQuest!", "You killed a rat", "You killed a goblin", "You killed a crab", "You pick up a steel sword", "You pick up an axe", "You equip a leather armor", "You equip a mail armor", "You drink a health potion",
-  "You can haz rat burger", "You eat a cake", "You feel the power of Firefox!", "You already have this weapon", "You already have this armor", "You are wielding a better weapon", "You are wearing a better armor"];
-const ANIMS = ["atk_right", "atk_up", "atk_down", "walk_right", "walk_up", "walk_down", "idle_right", "idle_up", "idle_down", "death"], ARMORS = ["clotharmor", "leatherarmor", "mailarmor"], WEAPONS = ["sword1", "sword2", "axe"];
+const NOTES = ["Welcome to BrowserQuest!", "Welcome back to BrowserQuest!", "You killed a rat", "You killed a skeleton", "You killed a goblin", "You killed an ogre", "You killed a spectre", "You killed a crab", "You killed a bat", "You killed an evil eye", "You killed a snake",
+  "You killed a greater skeleton", "You killed the skeleton king", "You killed a death knight", "You pick up a steel sword", "You pick up an axe", "You pick up a morning star", "You pick up a magic sword", "You pick up a blazing sword", "You pick up the ultimate sword",
+  "You equip a leather armor", "You equip a mail armor", "You equip a plate armor", "You equip a ruby armor", "You equip a golden armor", "You drink a health potion", "You can haz rat burger", "You eat a cake", "You feel the power of Firefox!", "You already have this weapon",
+  "You already have this armor", "You are wielding a better weapon", "You are wearing a better armor"];
+const ANIMS = ["atk_right", "atk_up", "atk_down", "walk_right", "walk_up", "walk_down", "idle_right", "idle_up", "idle_down", "death"], ARMORS = ["clotharmor", "leatherarmor", "mailarmor", "platearmor", "redarmor", "goldenarmor"], WEAPONS = ["sword1", "sword2", "axe", "morningstar", "bluesword", "redsword", "goldensword"],
+  TUNES = { village: 1, beach: 2, forest: 3, cave: 4, desert: 5, lavaland: 6, boss: 7 };
 
 class Original {
   constructor(stored, seed) {
@@ -60,7 +62,7 @@ class Original {
     const box = vm.createContext({ log, Math: math, console, Date: Clock, Image: Picture, WebSocket: Socket, $, Modernizr: { localstorage: true }, localStorage: this.stored, ...this.clocks() }); box.window = box; box.requestAnimFrame = quiet; this.lodash(box);
     const lib = f => compile(path.join(REF, "client/js", f)).runInContext(box); lib("lib/class.js"); lib("../../shared/js/gametypes.js"); vm.runInContext("isInt = function(n) { return (n % 1) === 0; };", box);
     class Audio { constructor() { this.areas = []; } addArea(x, y, w, h, name) { const a = new modules.area.v(x, y, w, h); a.name = name; this.areas.push(a); } playSound(s) { self.sounds |= 1 << SOUNDS.indexOf(s.replace(/^(hit|kill)\d$/, "$1")); }
-      getSurroundingMusic(e) { return this.areas.find(a => a.contains(e)) || null; } updateMusic() { const a = this.getSurroundingMusic(self.game.player); self.music = a ? { village: 1, beach: 2 }[a.name] ?? 9 : 0; } fadeOutCurrentMusic() { self.music = 0; } }
+      getSurroundingMusic(e) { return this.areas.find(a => a.contains(e)) || null; } updateMusic() { const a = this.getSurroundingMusic(self.game.player); self.music = a ? TUNES[a.name] : 0; } fadeOutCurrentMusic() { self.music = 0; } }
     const given = { jquery: $, config: { dev: { dispatcher: false } }, audio: Audio, renderer: function () {}, "lib/bison": {} }; given.renderer = function () {};
     const load = name => {
       if (name in given) return given[name]; if (modules[name]) return modules[name].v;
@@ -78,10 +80,14 @@ class Original {
     // 3. Clothes and weapon are written down when they stop blinking. In the middle of another change, or of dying, that writes down nothing.
     // 4. A slide of the screen that has no direction never ends.
     // 5. It leaves things in its list of what lies where after they are gone from the screen (removeEntity, restart). A click there picks up something nobody sees. Repaired here and in rules.c.
+    // 6. When you have fallen and two monsters still make room for each other, it looks up whom you attack. There is no you, and the page stands still for good.
+    // 7. The fire potion's clock goes on after a death. If you are up again when it ends, the new you wears the fire's clothes for good, without the fire.
     const remove = g.removeEntity; g.removeEntity = function (e) { const p = this.player; if (p && p !== e) { if (p.target === e) p.disengage(); if (e.id in p.attackers) e.disengage(); }
       if (e.itemKind && e.lootMessage && this.itemGrid[e.gridY][e.gridX][e.id]) this.removeFromItemGrid(e, e.gridX, e.gridY); return remove.call(this, e); };
     const again = g.restart; g.restart = function () { this.initItemGrid(); return again.call(this); };
+    const room = g.tryMovingToADifferentTile; g.tryMovingToADifferentTile = function (e) { if (this.player) return room.call(this, e); this.player = { target: null }; try { return room.call(this, e); } finally { this.player = null; } };
     const Hero = load("player").prototype; Hero.getSprite = function () { return this.normalSprite; }; Hero.getArmorSprite = function () { return this.invincible ? this.currentArmorSprite : this.normalSprite; };
+    const burnt = Hero.stopInvincibility; Hero.stopInvincibility = function () { if (this === g.player) return burnt.call(this); };
     const change = Hero.switchWeapon; Hero.switchWeapon = function (name) { if (name !== this.weaponName) this.wanted = name; return change.call(this, name); };
     const keep = g.storage.savePlayer; g.storage.savePlayer = function (image, armor, weapon) { return keep.call(this, image, ARMORS.includes(armor) ? armor : g.player.spriteName, weapon || g.player.wanted); };
     const slide = g.startZoningFrom; g.startZoningFrom = function (x, y) { if (this.getZoningOrientation(x, y)) return slide.call(this, x, y); this.zoningQueue.shift(); if (this.zoningQueue.length) this.startZoningFrom(this.zoningQueue[0].x, this.zoningQueue[0].y); };
@@ -116,8 +122,8 @@ class Original {
   state() {
     const g = this.game, p = g.player && g.player.id in g.entities ? g.player : null, a = this.stored.data ? JSON.parse(this.stored.data).achievements : { unlocked: [] }, v = [], ref = t => t ? t.id : 0; let bits = 0; for (const i of a.unlocked) bits |= 1 << i;
     const look = e => [ANIMS.indexOf(e.currentAnimation.name), e.currentAnimation.currentFrame.index, +e.flipSpriteX, e.orientation];
-    v.push(this.rng, bits, this.note, this.notes, this.music, +this.over, this.sounds, g.camera.x, g.camera.y, +!!g.currentZoning, a.ratCount || 0, a.totalKills || 0, a.totalDmg || 0, a.totalRevives || 0);
-    if (p) v.push(p.x, p.y, p.gridX, p.gridY, ...look(p), p.hitPoints, p.maxHitPoints, +p.isMoving(), +p.attackingMode, +p.followingMode, ref(p.target), +!!p.invincible, +p.isDead, +p.isVisible(), +!!(p.sprite && p.sprite.hurt), 1 + WEAPONS.indexOf(p.weaponName), 1 + ARMORS.indexOf((p.currentArmorSprite || p.normalSprite).id));
+    v.push(this.rng, bits, this.note, this.notes, this.music, +this.over, this.sounds, g.camera.x, g.camera.y, +!!g.currentZoning, a.ratCount || 0, a.skeletonCount || 0, a.totalKills || 0, a.totalDmg || 0, a.totalRevives || 0);
+    if (p) v.push(p.x, p.y, p.gridX, p.gridY, ...look(p), p.hitPoints, p.maxHitPoints, +p.isMoving(), +p.attackingMode, +p.followingMode, ref(p.target), +!!p.invincible, +p.isDead, +p.isVisible(), +!!(p.sprite && p.sprite.hurt), 1 + WEAPONS.indexOf(p.weaponName), p.isDead ? 0 : 1 + ARMORS.indexOf((p.currentArmorSprite || p.normalSprite).id));
     const { Item, Chest, Npc } = this.kinds, items = [], bubble = g.bubbleManager.bubbles;
     for (const e of Object.values(g.entities)) {
       if (e === g.player) continue;
@@ -131,7 +137,7 @@ class Original {
   }
   // The same for one glance: what the console's own state (game_t in rules.h) has too. What is not there now is left out.
   named() {
-    const [rng, won, note, notes, music, over, sound, cam_x, cam_y, sliding, rats, kills, damage, revives, x, y, , , picture, frame, flip, turn, hp, hp_most, , , , , power, dead, shown, hurting, weapon, armor] = this.state(), there = +!!(this.game.player && this.game.player.id in this.game.entities), r = { playing: 1, rng, won: won >>> 0, note, notes, music, over, sound, cam_x, cam_y, sliding, rats, kills, damage, revives, there };
+    const [rng, won, note, notes, music, over, sound, cam_x, cam_y, sliding, rats, skulls, kills, damage, revives, x, y, , , picture, frame, flip, turn, hp, hp_most, , , , , power, dead, shown, hurting, weapon, armor] = this.state(), there = +!!(this.game.player && this.game.player.id in this.game.entities), r = { playing: 1, rng, won: won >>> 0, note, notes, music, over, sound, cam_x, cam_y, sliding, rats, skulls, kills, damage, revives, there };
     return there ? { ...r, x, y, picture, frame, flip, turn, hp, hp_most, power, dead, shown, hurting, weapon, ...(dead ? {} : { armor }) } : r;
   }
 }

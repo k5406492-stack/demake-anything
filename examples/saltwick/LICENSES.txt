@@ -16,7 +16,7 @@ The world, the pictures, the sounds and the texts are the original's, changed fo
 fewer numbers a second and more even in loudness, some lines rewritten. They are under CC BY-SA 3.0, and so are the pictures in media/, everything in
 gen/ and the ROM's content. You may share and change them if you name the makers above and keep this licence.
 
-Made new for this game: the two tunes in music/ (CC0, free for any use), the small letters, the title and the bar at the bottom (CC BY-SA 3.0 with
+Made new for this game: the seven tunes in music/ (CC0, free for any use), the small letters, the title and the bar at the bottom (CC BY-SA 3.0 with
 the rest).
 
 The ROM contains parts of its building kit: SGDK (MIT, Copyright (c) Stephane Dallongeville, https://github.com/Stephane-D/SGDK).

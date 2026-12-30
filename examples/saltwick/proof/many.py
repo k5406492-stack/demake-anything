@@ -2,7 +2,7 @@
 """The rules on this computer against the original, for a long time:  python proof/many.py [--runs 40] [--minutes 25] [--seed 1000]
 
 After every tick it compares everything there is to know: all people and animals with their places, pictures, frames and targets, all things that lie
-about, the numbers that float up, and what the original's server knows. That is 200 to 900 numbers; both programs mix them into one, and the mixes
+about, the numbers that float up, and what the original's server knows. That is 200 to 1,800 numbers; both programs mix them into one, and the mixes
 must be the same. Now and then the power goes off. Results: proof/many.json. If one differs, it shows the first number that does."""
 import argparse, json, os, random, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -14,13 +14,16 @@ import prove
 WON = {**prove.REACH, "the achievement hunter": prove.won(13), "the achievement shield": prove.won(15)}
 
 
+def style(number): return 4 if number % 2 else number // 2 % 4
+
+
 def lines_for(number, seed, ticks):
     """A long game, with the power off every ten minutes or so, in the middle of something."""
-    if number % 4 == 3:                                    # buttons for no reason
+    if style(number) == 3:                                    # buttons for no reason
         out = []; rng = random.Random(seed)
-        while len(out) < ticks: got = prove.by_player(number, rng.random(), 36000); out += ["P" if out else "B"] + got[1:rng.randint(9000, 36000)]
+        while len(out) < ticks: got = prove.by_player(1, rng.random(), 36000); out += ["P" if out else "B"] + got[1:rng.randint(9000, 36000)]
         return out
-    said = subprocess.run([str(ROOT / "out/proof/player.exe"), str(seed), str(number % 4), str(ticks), "0", "36000"], capture_output=True, text=True, check=True).stdout; plan, off = {}, set()
+    said = subprocess.run([str(ROOT / "out/proof/player.exe"), str(seed), str(style(number)), str(ticks), "0", "36000"], capture_output=True, text=True, check=True).stdout; plan, off = {}, set()
     for l in said.splitlines():
         _, t, k = map(int, l.split())
         if k < 0: off.add(t); plan[t] = 0
@@ -49,7 +52,7 @@ def one(job):
 if __name__ == "__main__":
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument("--runs", type=int, default=40); a.add_argument("--minutes", type=int, default=25); a.add_argument("--seed", type=int, default=1000); o = a.parse_args()
     trace = prove.rules_on_pc(); prove.build_player()
-    with ThreadPoolExecutor(max(2, (os.cpu_count() or 4) - 4)) as pool: got = list(pool.map(one, [(n, o.seed + n, o.minutes * (9000 if n in (1, 5, 9) else 3600), trace) for n in range(o.runs)]))        # three of those who look for fights go on for longer: 5,000 points of damage take their time
+    with ThreadPoolExecutor(max(2, (os.cpu_count() or 4) - 4)) as pool: got = list(pool.map(one, [(n, o.seed + n, o.minutes * (9000 if n in (1, 3, 5, 7, 9, 11, 13, 15) else 3600), trace) for n in range(o.runs)]))        # eight of the adventurers go on for longer: the skeleton king takes his time
     bad = [(n, r["first"]) for n, r in enumerate(got) if r["first"]]; unseen = [n for n in WON if not any(n in r["reached"] for r in got)]; trouble = max(r["trouble"] for r in got); ticks = sum(r["ticks"] for r in got)
     print(f"{o.runs} games, {ticks:,} ticks ({ticks / 216000:.1f} hours): {len(bad)} not as the original"); [print(f"     game {n}: {t}") for n, t in bad[:5]]; [print(f"     never seen: {n}") for n in unseen]
     if trouble: print(f"     a list was too short: {trouble}")

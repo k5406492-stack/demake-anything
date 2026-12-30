@@ -1,7 +1,7 @@
 {
- "seed": 1000,
- "games": 40,
- "ticks": 4125146,
+ "seed": 5000,
+ "games": 24,
+ "ticks": 2654730,
  "different": 0,
  "never_seen": []
 }

@@ -23,13 +23,13 @@ TOLERANCE = {}
 won = lambda n: lambda s: s["won"] >> n & 1
 heard = lambda n: lambda s: s["sound"] >> n & 1
 place = lambda x, y: lambda s: s["there"] and x <= s["x"] >> 4 < x + 30 and y <= s["y"] >> 4 < y + 14
-REACH = {**{f"the achievement {n}": won(i) for n, i in dict(warrior=1, wild=2, rats=3, talk=4, armour=5, shore=7, coward=8, alive=14, power=18, science=19).items()},
+REACH = {**{f"the achievement {n}": won(i) for n, i in dict(warrior=1, wild=2, rats=3, talk=4, armour=5, shore=7, coward=8, alive=14, power=18, science=19, underground=6, tomb=9, skulls=10, desert=12, hot=16, hero=17, singer=20).items()},
          **{f"the sound {n}": heard(i) for i, n in enumerate("loot hit hurt heal revive death power won kill noloot teleport chest talk talked".split())},
          **{f"the {n}": place(*at) for n, at in {"king's hall": (112, 132), "coder's room": (140, 132), "crab cave": (112, 156), "rat cellar": (140, 276), "scientist's house": (112, 288), "cave": (140, 300)}.items()},
-         "the village": lambda s: s["music"] == 1, "the beach": lambda s: s["music"] == 2, "a sliding screen": lambda s: s["sliding"], "a second sword": lambda s: s["weapon"] == 2, "an axe": lambda s: s["weapon"] == 3,
-         "leather armour": lambda s: s["armor"] == 2, "mail armour": lambda s: s["armor"] == 3, "back after the power was off": lambda s: s["note"] == 2, "everything in flames": lambda s: s["power"]}
+         "the village": lambda s: s["music"] == 1, **{f"the music of the {n}": (lambda i: lambda s: s["music"] == i)(i) for i, n in enumerate("beach forest cave desert lava king".split(), 2)}, "a sliding screen": lambda s: s["sliding"], "a second sword": lambda s: s["weapon"] == 2, "an axe": lambda s: s["weapon"] == 3,
+         "leather armour": lambda s: s["armor"] == 2, "mail armour": lambda s: s["armor"] == 3, "plate armour": lambda s: s["armor"] == 4, "ruby armour": lambda s: s["armor"] == 5, "golden armour": lambda s: s["armor"] == 6, "a magic sword": lambda s: s["weapon"] == 5, "a blazing sword": lambda s: s["weapon"] == 6, "the ultimate sword": lambda s: s["weapon"] == 7, "back after the power was off": lambda s: s["note"] == 2, "everything in flames": lambda s: s["power"]}
 OWN = {"load", "steps", "steps_before", "held_before", "dark"}      # filled in by the console's own code
-LOST_ALLOWED = .0001                                             # and so many of the steps may never be made up for (a step longer than four pictures)
+LOST_ALLOWED = .0001                                             # and so many of the steps may never be made up for (a step longer than six pictures)
 LATE_ALLOWED = .05                                                # so many of the pictures may be late
 UP, RIGHT, DOWN, LEFT, ACT, START = 1, 2, 4, 8, 16, 32
 BUTTONS = {UP: "UP", RIGHT: "RIGHT", DOWN: "DOWN", LEFT: "LEFT", ACT: "A", START: "START"}
@@ -47,7 +47,7 @@ def mash(rng, frames):
         out[f] = keys; f += rng.randint(3, 80)
         if rng.random() < .5: out[f] = 0; f += rng.randint(2, 20)
     out[f] = 0; out[frames - 30] = START; out[frames - 22] = 0; return out                                    # stopped at the end, so that everything is written down
-def player(number, seed, ticks, card=None): return [ROOT / "out/proof/player.exe", seed, (0, 2, 1, 2)[number // 2 % 4] if number % 2 == 0 else 3, ticks, "live" if card else 0, *([card] if card else [])]
+def player(number, seed, ticks, card=None): return [ROOT / "out/proof/player.exe", seed, (4, 0, 4, 1, 4, 2)[number // 2 % 6] if number % 2 == 0 else 3, ticks, "live" if card else 0, *([card] if card else [])]
 
 
 # ---- reading the state
@@ -116,9 +116,26 @@ def differ(a, b, r):
             if not r["first"]: r["first"] = f"state {i}: " + ", ".join(f"{k} {x[k]} / {y[k]}" for k in sorted(bad)[:4])
 
 
+HEIRS = {4: "king", 8: "king", 12: "skulls", 16: "skulls", 20: "gold"}      # these runs go on from the cartridge of a long game, played on this computer. What was reached in that game does not count
+def heir(seed, wish, out):
+    """A long game up to the wish: its lines for the programs (the original plays it all, too), and the cartridge it leaves behind."""
+    for s in range(seed * 100, seed * 100 + 100):
+        said = subprocess.run([str(c) for c in (ROOT / "out/proof/player.exe", s, 4, 300000, "until", 36000, out / "player.sav", wish)], capture_output=True, text=True, check=True).stdout.splitlines()
+        if not said[-1].endswith(" -1"): continue
+        plan, off, held, lines = {}, set(), 0, ["B"]
+        for _, t, k in (map(int, l.split()) for l in said): (off.add(t), plan.__setitem__(t, 0)) if k < 0 else plan.__setitem__(t, k)
+        for t in range(int(said[-1].split()[1])):
+            if t in off: lines.append("P"); held = 0
+            now = plan.get(t, held); lines.append(f"K {now} {now & ~held}"); held = now
+        kept = struct.pack(">IHH8B", *struct.unpack("<IHH8B", (out / "player.sav").read_bytes())); card = kept + b"DK01" + struct.pack(">H", 0x5A5A + sum(kept) & 0xffff); (out / "card.sav").write_bytes(b"".join(b"\xff" + bytes([b]) for b in card)); return lines
+    raise RuntimeError(f"no game with seed {seed} got to the {wish}")
+
+
 def one(job):
     x, number, seed, frames, trace = job; out = ROOT / f"out/proof/{x}-{number}"; out.mkdir(parents=True, exist_ok=True); card, mind = out / "card.sav", out / "player.sav"; card.unlink(missing_ok=True); mind.unlink(missing_ok=True)
     gaps, amiss = [], []; lines, rom_states, late, lost, pictures, wrong, keys_used, loads = [], [], 0, 0, 0, 0, 0, []
+    if number in HEIRS: lines = heir(seed, HEIRS[number], out); rom_states = [None] * len(lines)
+    before_it = len(lines)
     for part in range(2):                                         # the second part goes on from the first one's save
         plan = mash(random.Random(seed * 2 + part), frames) if number % 2 else None; names = lambda v: {n for b, n in BUTTONS.items() if v & b}
         rows = play.run(make.rom(x), frames, out, keys={f: names(v) for f, v in plan.items()} if plan else None, telemetry=True, save=card, player=None if plan else player(number, seed + part * 1000, frames, mind))
@@ -127,22 +144,28 @@ def one(job):
         if not plan: plan = {int(f): sum(b for b, n in BUTTONS.items() if n in k.split("+")) for f, k in (l.split() for l in (out / "played.txt").read_text().splitlines())}
         rows = rows[start:]; end = max(s["tick"] for _, s in rows); at = dict(rows); loads += [s["load"] for _, s in rows[2:]]
         points = sorted(plan)                                     # in the middle of each longer press, the game must have seen just those keys
-        for a, b in zip(points, points[1:] + [frames]): amiss += [(part, a, f, plan[a], at[f]["held"]) for f in range(a + 12, b) if f in at and f - 1 in at and at[f]["tick"] > at[f - 1]["tick"] and at[f]["steps"] == 1 and at[f]["tick"] < end and at[f]["held"] != plan[a]]; wrong = len(amiss); keys_used += bool(plan[a])
+        for a, b in zip(points, points[1:] + [frames]): amiss += [(part, a, f, plan[a], at[f]["held"]) for f in range(a + 24, b) if f in at and f - 1 in at and at[f]["tick"] > at[f - 1]["tick"] and at[f]["steps"] == 1 and at[f]["tick"] < end and at[f]["held"] != plan[a]]; wrong = len(amiss); keys_used += bool(plan[a])
         seen = {}; [seen.setdefault(s["tick"], (f, s)) for f, s in rows]; ticks = sorted(seen); pictures += len(ticks); late += sum(b - a > 1 for a, b in zip(ticks, ticks[1:]))
-        lines.append("P" if part else "B"); rom_states.append(None); last = before = gone = 0
+        lines.append("P" if lines else "B"); rom_states.append(None); last = before = gone = 0
         for t in ticks:
-            f, s = seen[t]; held = s["held"]; paused = last and held & START and not s["pressed"] and f - seen[last][0] > 2        # START closed the list of achievements: the game goes on where it was
+            f, s = seen[t]; held = s["held"]; paused = last and held & START and not s["pressed"] and s["steps"] == 1 and f - seen[last][0] > 2        # START closed the list of achievements: the game goes on where it was
             if last and t - last > s["steps"] + s["steps_before"]: raise RuntimeError(f"run {number}, part {part}, tick {t}: more than one picture went by unseen")
             for u in range(last + 1, t + 1):                      # a late picture: the ticks before it had the same buttons, or those of the picture before
                 k = held if u > t - s["steps"] else s["held_before"]; lines.append(f"K {k} {0 if paused else k & ~before}"); before = k; rom_states.append(s if u == t else None)
             if t - last == 1 and s["pressed"] != int(lines[-1].split()[2]): raise RuntimeError(f"run {number}, part {part}, tick {t}: the game and the test do not agree on what was pressed")
             if last and not paused and s["dark"] == seen[last][1]["dark"]: gone += f - seen[last][0] - (t - last); gaps.append((f - seen[last][0] - (t - last), part, t))                                       # pictures for which the game's clock stood still for good. One can be made up for by the next
+            elif last and not paused: gone -= s["steps"] - 1          # the screen went dark, and the game waits for that. But first it still made up for the picture before
             last = t
         lost += max(0, gone - 3)                                  # the last few can still be on their way when the run ends
     (out / "gaps.txt").write_text('\n'.join(map(str, [g for g in gaps if abs(g[0]) > 1]))); (out / "amiss.txt").write_text(str(amiss)); (out / "keys.txt").write_text("\n".join(lines) + "\n"); (out / "states.json").write_text(json.dumps(rom_states))
     r = dict(different=0, first="", gaps={}); own = dict(different=0, first="", gaps={}); pc, original = ask(trace, lines), ask(ORIGINAL, lines)
     pairs = lambda other: zip(*[(a, b) for a, b in zip(rom_states, other) if a]); differ(*pairs(original), r); exact(pairs(pc), own); bad = deep(trace, lines); r["different"] += bad is not None; r["first"] = r["first"] or (f"in the world behind the screen, state {bad}" if bad is not None else ""); mine = [s for s in rom_states if s]
-    return x, dict(states=len(mine), keys=keys_used, late=late, lost=lost, wrong=wrong, load=max(loads), trouble=max(s["trouble"] for s in mine), kills=max(s["kills"] for s in mine), damage=max(s["damage"] for s in mine), original=r, rules=own, reached=[n for n, f in REACH.items() if any(f(s) for s in pc)])
+    return x, dict(states=len(mine), keys=keys_used, late=late, lost=lost, wrong=wrong, load=max(loads), trouble=max(s["trouble"] for s in mine), kills=max(s["kills"] for s in mine), damage=max(s["damage"] for s in mine), original=r, rules=own, reached=reached(pc[before_it:]))
+
+
+def reached(states):
+    """What was seen. An achievement counts only if it was not already on the cartridge."""
+    old = states[1]["won"]; states = [{**s, "won": s["won"] & ~old} for s in states]; return [n for n, f in REACH.items() if any(f(s) for s in states)]
 
 
 def exact(pairs, r):

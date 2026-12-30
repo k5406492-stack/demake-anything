@@ -1,19 +1,19 @@
 {
- "seed": 300,
+ "seed": 11,
  "runs": 24,
  "seconds": 300,
  "consoles": {
   "md": {
-   "states": 838315,
-   "keys": 24435,
-   "late": 18667,
-   "lost": 1,
+   "states": 833025,
+   "keys": 20511,
+   "late": 20745,
+   "lost": 2,
    "wrong": 0,
    "trouble": 0,
    "different": 0,
    "rules_different": 0,
-   "most_kills": 36,
-   "most_damage": 1856,
+   "most_kills": 50,
+   "most_damage": 5050,
    "not_reached": []
   }
  }

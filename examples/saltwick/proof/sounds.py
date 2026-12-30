@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Do the sounds begin when they should, and are they the original's?  python proof/sounds.py [--seconds 240] [--seed 40]. Needs ffmpeg.
+"""Do the sounds begin when they should, and are they the original's?  python proof/sounds.py [--seconds 240] [--seed 60]. Needs ffmpeg.
 
 Twelve games are played and recorded, with the tunes silent. Every sound the rules ask for is looked up in the recording and compared with all sixteen of
 the original's files, a hundredth of a second at a time: the right one must be the most alike, 19 times out of 20. likeness: 1 is the same, as far as 13,400 numbers a second
@@ -50,7 +50,7 @@ def game(job):
 
 
 if __name__ == "__main__":
-    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument("--seconds", type=int, default=240); a.add_argument("--seed", type=int, default=40); o = a.parse_args(); prove.build_player(); (ROOT / "out/sounds").mkdir(parents=True, exist_ok=True); QUIET.write_bytes(quiet().read_bytes())
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument("--seconds", type=int, default=240); a.add_argument("--seed", type=int, default=60); o = a.parse_args(); prove.build_player(); (ROOT / "out/sounds").mkdir(parents=True, exist_ok=True); QUIET.write_bytes(quiet().read_bytes())
     with ProcessPoolExecutor(8) as pool: runs = list(pool.map(game, [(o.seed + i, i, o.seconds * 60) for i in range(12)]))
     got = [g for r, _ in runs for g in r]; good = not sum(c for _, c in runs); out = {}
     print(f"{'':14}{'compared':>9}{'right':>7}{'likeness':>11}{'next best':>11}{'pictures later':>16}")

@@ -30,11 +30,12 @@ The browser's [dinosaur game](examples/dino-runner), on the Mega Drive, made by 
 |---|---|
 | ![](examples/dino-runner/media/day.png) | ![](examples/dino-runner/media/night.png) |
 
-[BrowserQuest](examples/saltwick), an online adventure, as a game for one player on the Mega Drive. This is its first part, the village and the beach:
+[BrowserQuest](examples/saltwick), an online adventure, as a game for one player on the Mega Drive. The whole world is in it, from the village to the skeleton king:
 
 | | |
 |---|---|
-| ![](examples/saltwick/media/village.png) | ![](examples/saltwick/media/beach.png) |
+| ![](examples/saltwick/media/village.png) | ![](examples/saltwick/media/forest.png) |
+| ![](examples/saltwick/media/graves.png) | ![](examples/saltwick/media/boss.png) |
 
 To play, download [racing.gba](examples/kenney-racing/racing.gba), [dino.gen](examples/dino-runner/dino.gen), [saltwick.gen](examples/saltwick/saltwick.gen) or a [2048](examples/2048) and open it in an emulator.
 
@@ -76,7 +77,7 @@ You need Python 3.12 or newer with NumPy and Pillow. Each console also needs its
 | [Racing](examples/kenney-racing) | 3D and physics on a chip with neither | 0 of 36,000 | Speed within 0.0004 (top speed 1.5), heading within 0.1 degrees, path 0.98 units apart on average (the truck is 1.4 long) |
 | [2048](examples/2048) | Eight consoles, some of which cannot redraw their screen in one frame | 0 of 1,199,280 | Identical: board, score, messages and every tile, on every frame |
 | [Dinosaur runner](examples/dino-runner) | Made by an agent with the skill and no help along the way, console choice included | 0 of 429,936 | Identical: 37 values, on every frame |
-| [Saltwick](examples/saltwick) (BrowserQuest) | A web page and its server, both inside one console | 18,667 of 838,315 | Identical: every person, animal and thing, after every step |
+| [Saltwick](examples/saltwick) (BrowserQuest) | A web page and its server, both inside one console | 20,745 of 833,025 | Identical: every person, animal and thing, after every step |
 
 Paths in a racing game can't match exactly: every wall hit magnifies tiny differences, even between two runs of the original. The [Racing page](examples/kenney-racing) shows how much.
 

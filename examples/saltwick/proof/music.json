@@ -29,26 +29,290 @@
     "start": 0.792,
     "notes": 104,
     "wrong": 0,
-    "off_ms": 8,
+    "off_ms": 9,
     "loud": 0.001,
     "bright": {
      "k": 866,
-     "h": 2317,
+     "h": 2318,
      "s": 1455
     }
    },
    "all": {
     "alike": 0.992,
     "share": [
-     1.01,
-     1.29,
+     1.02,
+     1.32,
      1.0,
-     -1.88
+     -2.56
     ],
     "loudest": 0.16,
     "cut_off": 0,
     "late": 0,
-    "busiest": 167
+    "busiest": 160
+   }
+  }
+ },
+ "boss": {
+  "md": {
+   "lead": {
+    "start": 0.797,
+    "notes": 69,
+    "wrong": 0,
+    "off_ms": 12,
+    "loud": 0.035,
+    "cents": 1
+   },
+   "second": {
+    "start": 0.802,
+    "notes": 135,
+    "wrong": 0,
+    "off_ms": 13,
+    "loud": 0.012,
+    "cents": 2
+   },
+   "bass": {
+    "start": 0.805,
+    "notes": 169,
+    "wrong": 0,
+    "off_ms": 13,
+    "loud": 0.047,
+    "cents": 2
+   },
+   "drums": {
+    "start": 0.805,
+    "notes": 177,
+    "wrong": 0,
+    "off_ms": 12,
+    "loud": 0.003,
+    "bright": {
+     "k": 844,
+     "h": 2299,
+     "s": 1477
+    }
+   },
+   "all": {
+    "alike": 0.994,
+    "share": [
+     1.03,
+     1.86,
+     1.0,
+     -2.76
+    ],
+    "loudest": 0.18,
+    "cut_off": 0,
+    "late": 0,
+    "busiest": 162
+   }
+  }
+ },
+ "cave": {
+  "md": {
+   "lead": {
+    "start": 0.797,
+    "notes": 42,
+    "wrong": 0,
+    "off_ms": 11,
+    "loud": 0.025,
+    "cents": 1
+   },
+   "second": {
+    "start": 0.8,
+    "notes": 66,
+    "wrong": 0,
+    "off_ms": 9,
+    "loud": 0.008,
+    "cents": 2
+   },
+   "bass": {
+    "start": 0.795,
+    "notes": 16,
+    "wrong": 0,
+    "off_ms": 12,
+    "loud": 0.038,
+    "cents": 3
+   },
+   "drums": {
+    "start": 0.792,
+    "notes": 41,
+    "wrong": 0,
+    "off_ms": 10,
+    "loud": 0.001,
+    "bright": {
+     "k": 873,
+     "h": 2320
+    }
+   },
+   "all": {
+    "alike": 0.995,
+    "share": [
+     1.03,
+     1.26,
+     1.0,
+     0.52
+    ],
+    "loudest": 0.14,
+    "cut_off": 0,
+    "late": 0,
+    "busiest": 160
+   }
+  }
+ },
+ "desert": {
+  "md": {
+   "lead": {
+    "start": 0.797,
+    "notes": 64,
+    "wrong": 0,
+    "off_ms": 21,
+    "loud": 0.034,
+    "cents": 1
+   },
+   "second": {
+    "start": 0.802,
+    "notes": 133,
+    "wrong": 0,
+    "off_ms": 12,
+    "loud": 0.012,
+    "cents": 2
+   },
+   "bass": {
+    "start": 0.802,
+    "notes": 133,
+    "wrong": 0,
+    "off_ms": 15,
+    "loud": 0.044,
+    "cents": 3
+   },
+   "drums": {
+    "start": 0.792,
+    "notes": 141,
+    "wrong": 0,
+    "off_ms": 14,
+    "loud": 0.002,
+    "bright": {
+     "k": 865,
+     "h": 2323,
+     "s": 1452
+    }
+   },
+   "all": {
+    "alike": 0.994,
+    "share": [
+     1.01,
+     1.12,
+     1.0,
+     0.9
+    ],
+    "loudest": 0.16,
+    "cut_off": 0,
+    "late": 0,
+    "busiest": 164
+   }
+  }
+ },
+ "forest": {
+  "md": {
+   "lead": {
+    "start": 0.797,
+    "notes": 55,
+    "wrong": 0,
+    "off_ms": 13,
+    "loud": 0.034,
+    "cents": 1
+   },
+   "second": {
+    "start": 0.8,
+    "notes": 133,
+    "wrong": 0,
+    "off_ms": 10,
+    "loud": 0.012,
+    "cents": 2
+   },
+   "bass": {
+    "start": 0.8,
+    "notes": 99,
+    "wrong": 0,
+    "off_ms": 10,
+    "loud": 0.044,
+    "cents": 3
+   },
+   "drums": {
+    "start": 0.792,
+    "notes": 108,
+    "wrong": 0,
+    "off_ms": 11,
+    "loud": 0.001,
+    "bright": {
+     "k": 872,
+     "h": 2318,
+     "s": 1454
+    }
+   },
+   "all": {
+    "alike": 0.989,
+    "share": [
+     1.03,
+     1.72,
+     1.0,
+     -1.73
+    ],
+    "loudest": 0.16,
+    "cut_off": 0,
+    "late": 0,
+    "busiest": 160
+   }
+  }
+ },
+ "lavaland": {
+  "md": {
+   "lead": {
+    "start": 0.797,
+    "notes": 56,
+    "wrong": 0,
+    "off_ms": 10,
+    "loud": 0.035,
+    "cents": 1
+   },
+   "second": {
+    "start": 0.802,
+    "notes": 134,
+    "wrong": 0,
+    "off_ms": 10,
+    "loud": 0.012,
+    "cents": 2
+   },
+   "bass": {
+    "start": 0.797,
+    "notes": 134,
+    "wrong": 0,
+    "off_ms": 12,
+    "loud": 0.043,
+    "cents": 3
+   },
+   "drums": {
+    "start": 0.797,
+    "notes": 142,
+    "wrong": 0,
+    "off_ms": 12,
+    "loud": 0.002,
+    "bright": {
+     "k": 862,
+     "h": 2310,
+     "s": 1466
+    }
+   },
+   "all": {
+    "alike": 0.989,
+    "share": [
+     1.04,
+     1.45,
+     1.0,
+     -2.01
+    ],
+    "loudest": 0.18,
+    "cut_off": 0,
+    "late": 0,
+    "busiest": 162
    }
   }
  },
@@ -79,28 +343,28 @@
     "cents": 2
    },
    "drums": {
-    "start": 0.792,
+    "start": 0.79,
     "notes": 78,
     "wrong": 0,
     "off_ms": 11,
     "loud": 0.001,
     "bright": {
-     "k": 873,
-     "h": 2317
+     "k": 862,
+     "h": 2327
     }
    },
    "all": {
-    "alike": 0.989,
+    "alike": 0.99,
     "share": [
      1.05,
      1.3,
      1.0,
-     2.05
+     2.38
     ],
     "loudest": 0.16,
     "cut_off": 0,
     "late": 0,
-    "busiest": 167
+    "busiest": 160
    }
   }
  }

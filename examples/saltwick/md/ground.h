@@ -1,6 +1,6 @@
-/* The ground: two layers of 64 x 32 tiles of which the screen shows a part. The map has 3,700 different tiles and the console room for about a thousand
+/* The ground: two layers of 64 x 32 tiles of which the screen shows a part. The map has 13,000 different tiles and the console room for about a thousand
    beside the figures, so tiles come and go. Each has its own place in video memory, which it shares only with tiles that are never loaded together with it:
-   bake/art.py has seen to that. Cells are 16 x 16 pixels, four tiles. Everything is sent when the picture has ended. */
+   bake/art.py has seen to that. The world has six regions with colours and tiles of their own. Between two of them the screen goes dark for a moment. Cells are 16 x 16 pixels, four tiles. Everything is sent when the picture has ended. */
 #ifndef GROUND_H
 #define GROUND_H
 #define VIEW_W 320
@@ -16,7 +16,7 @@ _Static_assert(GROUND_MOST <= SLOTS, "more tiles in one place than there is room
 #define NEW_MOST 128
 static u16 lies_in[T_GROUND + SLOTS];   /* which tile is in a place now */
 static s8 live_left[LIVES]; static u8 live_at[LIVES];
-static const place_on_map_t *here; static s16 left_, right_, top_, bottom_; static u8 at_once, ground_there, was_dark; static s16 view_at;       /* what is loaded: from left_ up to and without right_ */
+static const place_on_map_t *here; static const u16 *here_low, *here_top; static s16 left_, right_, top_, bottom_; static u8 at_once, ground_there, was_dark; static s16 view_at;       /* what is loaded: from left_ up to and without right_ */
 static struct { u8 on, row, past; s16 at, next, end; } job;                      /* the column or row that is being loaded. past: at the far end */
 static u16 new_place[NEW_MOST]; static u8 new_many; static u32 *new_art, *new_to;                      /* tiles that travel with the next picture */
 
@@ -41,12 +41,12 @@ static void send_words(const u16 *from, u16 to, u16 n, u16 step) {
 }
 static void load_cells(u8 row, s16 at, s16 from, u16 n) {                      /* n cells of a column or row, which do not wrap round in the layer */
     static u16 many_words[128]; u16 *b = at_once ? many_words : DMA_allocateTemp(n << 3), *c, w = n << 1, to, i; if (!b) { game.trouble |= 1; return; }
-    s16 along = from - (row ? here->x : here->y), across = at - (row ? here->y : here->x), most = row ? here->w : here->h; u16 step = row ? 1 : here->w; const u16 *low, *p; const u8 *top; u8 inside = across >= 0 && across < (s16)(row ? here->h : here->w), l, r = row ? 4 : 2;
-    i = here->at + (row ? (u16)across * here->w + along : (u16)along * here->w + across); low = map_low + i; top = map_top + i;
+    s16 along = from - (row ? here->x : here->y), across = at - (row ? here->y : here->x), most = row ? here->w : here->h; u16 step = row ? 1 : here->w; const u16 *low, *p, *top; u8 inside = across >= 0 && across < (s16)(row ? here->h : here->w), l, r = row ? 4 : 2; u16 k;
+    i = row ? (u16)across * here->w + along : (u16)along * here->w + across; low = here_low + i; top = here_top + i;
     for (c = b, i = n; i; i--, along++, low += step, top += step) {          /* c: this side of the layer below. w further the other side, then the same of the layer on top */
         if (!inside || along < 0 || along >= most) { u16 *z = c; for (l = 4; l; l--, z += w) z[0] = z[1] = 0; c += 2; continue; }
         p = ground_low + (*low << 3); { u16 *z = c; *z++ = needs(p); *z = needs(p + 6 - r); z += w - 1; *z++ = needs(p + r); *z = needs(p + 6); z += w - 1;
-        if ((l = *top)) { p = ground_top + ((u16)l << 3); *z++ = p[0] ? needs(p) : 0; *z = p[6 - r] ? needs(p + 6 - r) : 0; z += w - 1; *z++ = p[r] ? needs(p + r) : 0; *z = p[6] ? needs(p + 6) : 0; }
+        if ((k = *top)) { p = ground_top + (k << 3); *z++ = p[0] ? needs(p) : 0; *z = p[6 - r] ? needs(p + 6 - r) : 0; z += w - 1; *z++ = p[r] ? needs(p + r) : 0; *z = p[6] ? needs(p + 6) : 0; }
         else { *z++ = 0; *z = 0; z += w - 1; *z++ = 0; *z = 0; } }
         c += 2;
     }
@@ -66,7 +66,8 @@ static u16 job_run(u16 cells_) {                        /* says how many are lef
     }
     return cells_;
 }
-static const place_on_map_t *place_of(s16 x, s16 y) { u16 i; for (i = 1; i < PLACES_ON_MAP; i++) { const place_on_map_t *p = &places_on_map[i]; if (x >= (s16)p->x && x < (s16)(p->x + p->w) && y >= (s16)p->y && y < (s16)(p->y + p->h)) return p; } return places_on_map; }
+/* The region of one of the original's screens, by its corner */
+static u8 region_at(s16 cam_x, s16 cam_y) { u16 a = (u16)(cam_x >> 4) / 28 * SCREENS_DOWN + (u16)(cam_y >> 4) / 12; return a < sizeof region_of ? region_of[a] : 0; }
 
 /* Loads a piece of what will be needed soon. Sixteen rows fit in the layer and fourteen can be in view, so on the way up or down it can be two rows ahead. */
 static s16 shown_x, shown_y, going_y; static u8 piece = PIECE_;
@@ -81,12 +82,12 @@ static void ground_ahead(void) {
 }
 static void go_dark(void) { VDP_waitVBlank(FALSE); VDP_setEnable(FALSE); }               /* between two pictures: in the middle of one, it would be torn */
 /* Shows the map from this pixel on. After a jump everything is loaded behind a dark screen, which takes about three frames. */
-static void ground_show(s16 vx, s16 vy) {
-    s16 x = vx >> 4, y = vy >> 4; const place_on_map_t *p = place_of(x + 10, y + 6);
+static void ground_show(s16 vx, s16 vy, u8 region) {
+    s16 x = vx >> 4, y = vy >> 4; const place_on_map_t *p = &places_on_map[region];
     view_at = shown_x = vx; going_y = vy - shown_y; shown_y = vy;
     if (p != here || !ground_there || x > right_ + 4 - WIDE || x < left_ - 4 || y > bottom_ + 3 - HIGH_ || y < top_ - 3) {
         go_dark(); at_once = was_dark = 1; if (p != here || !ground_there) PAL_setColors(0, ground_colours + p->colours * 32, 32, CPU);
-        here = p; job.on = 0; left_ = right_ = x; top_ = y - 1; bottom_ = y + 15; while (right_ < x + WIDE) { job_start(0, 1); job_run(16); }
+        here = p; here_low = map_low + p->at; here_top = map_top + p->at; job.on = 0; left_ = right_ = x; top_ = y - 1; bottom_ = y + 15; while (right_ < x + WIDE) { job_start(0, 1); job_run(16); }
         at_once = 0; ground_there = 1; VDP_setHorizontalScroll(BG_A, -vx); VDP_setHorizontalScroll(BG_B, -vx); VDP_setVerticalScroll(BG_A, vy); VDP_setVerticalScroll(BG_B, vy); return;
     }
     for (;;) {                                          /* what is needed now, if it was not loaded ahead */
@@ -98,9 +99,9 @@ static void ground_show(s16 vx, s16 vy) {
     VDP_setHorizontalScrollVSync(BG_A, -vx); VDP_setHorizontalScrollVSync(BG_B, -vx); VDP_setVerticalScrollVSync(BG_A, vy); VDP_setVerticalScrollVSync(BG_B, vy);
 }
 static void ground_live(void) {                         /* water, fires: a quarter of them on each picture */
-    static u8 turn; u8 i; s8 *left; u8 *at; const live_t *l;
-    turn = (turn + 1) & 3; left = live_left + turn; at = live_at + turn; l = live + turn;
-    for (i = turn; i < LIVES; i += 4, left += 4, at += 4, l += 4) {
+    static u8 turn; u8 i, last; s8 *left; u8 *at; const live_t *l; if (!here) return;
+    turn = (turn + 1) & 3; i = here->first_live + turn; last = here->first_live + here->lives; left = live_left + i; at = live_at + i; l = live + i;
+    for (; i < last; i += 4, left += 4, at += 4, l += 4) {
         if ((*left -= 4) > 0) continue;
         *left += l->wait; if (++*at >= l->many) *at = 0;
         if (lies_in[l->home] == FIRST_LIVE + i) DMA_queueDma(DMA_VRAM, (void *)(ground_tiles + ((u32)live_frames[l->first + *at] << 3)), l->home << 5, 16, 2);

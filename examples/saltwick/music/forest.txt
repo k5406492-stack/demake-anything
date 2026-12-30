@@ -1,0 +1,28 @@
+# The forest, made for this game and free to use. How to write one: python tools/tune.py --help
+tempo 100
+steps 4
+loop 1
+lead   hold 9
+second pluck 6
+bass   hold 10
+drums  5
+
+lead:   a4 - - - d5 - - - - - e5 - f5 - - - | e5 - - - - - c5 - g4 - - - c5 - - - | d5 - - - a4 - - - f4 - - - a4 - - - | e5 - - - - - - - - - . . . . . .
+second: d4 . a4 . f4 . a4 . d5 . a4 . f4 . a4 . | c4 . g4 . e4 . g4 . c5 . g4 . e4 . g4 . | d4 . a4 . f4 . a4 . d5 . a4 . f4 . a4 . | a4 . e5 . c5 . e5 . a5 . e5 . c5 . e5 .
+bass:   d3 - - . d3 - a3 - d3 - - . f3 - a3 - | c3 - - . c3 - g3 - c3 - - . e3 - g3 - | d3 - - . d3 - a3 - d3 - - . f3 - a3 - | a2 - - . a2 - e3 - a2 - - . c3 - e3 -
+drums:  k . . h . . h . s . . h . . h . | k . . h . . h . s . . h . h h . | k . . h . . h . s . . h . . h . | k . . h . . h . s . . h . h h .
+
+lead:   a4 - - - d5 - - - - - e5 - f5 - - - | g5 - - - - - e5 - c5 - - - e5 - - - | d5 - - - b4 - - - g4 - - - b4 - - - | d5 - - - - - - - - - . . . . . .
+second: d4 . a4 . f4 . a4 . d5 . a4 . f4 . a4 . | c4 . g4 . e4 . g4 . c5 . g4 . e4 . g4 . | g4 . d5 . b4 . d5 . g5 . d5 . b4 . d5 . | d4 . a4 . f4 . a4 . d5 . a4 . f4 . a4 .
+bass:   d3 - - . d3 - a3 - d3 - - . f3 - a3 - | c3 - - . c3 - g3 - c3 - - . e3 - g3 - | g2 - - . g2 - d3 - g2 - - . b2 - d3 - | d3 - - . d3 - a3 - d3 - - . f3 - a3 -
+drums:  k . . h . . h . s . . h . . h . | k . . h . . h . s . . h . h h . | k . . h . . h . s . . h . . h . | k . . h . . h . s . . h . h h .
+
+lead:   a5 - - - - - g5 - f5 - - - c5 - - - | g5 - - - - - e5 - c5 - - - - - - - | b4 - - - d5 - - - g5 - - - f5 - - - | f5 - - - e5 - d5 - - - - - . . . .
+second: f4 . c5 . a4 . c5 . f5 . c5 . a4 . c5 . | c4 . g4 . e4 . g4 . c5 . g4 . e4 . g4 . | g4 . d5 . b4 . d5 . g5 . d5 . b4 . d5 . | d4 . a4 . f4 . a4 . d5 . a4 . f4 . a4 .
+bass:   f2 - - . f2 - c3 - f2 - - . a2 - c3 - | c3 - - . c3 - g3 - c3 - - . e3 - g3 - | g2 - - . g2 - d3 - g2 - - . b2 - d3 - | d3 - - . d3 - a3 - d3 - - . f3 - a3 -
+drums:  k . . h . . h . s . . h . . h . | k . . h . . h . s . . h . h h . | k . . h . . h . s . . h . . h . | k . . h . . h . s . . h . h h .
+
+lead:   a5 - - - - - g5 - f5 - - - a5 - - - | g5 - - - e5 - - - c5 - - - e5 - - - | c5 - b4 - a4 - - - e5 - - - c5 - - - | d5 - - - - - - - - - - - . . . .
+second: f4 . c5 . a4 . c5 . f5 . c5 . a4 . c5 . | c4 . g4 . e4 . g4 . c5 . g4 . e4 . g4 . | a4 . e5 . c5 . e5 . a5 . e5 . c5 . e5 . | d4 . a4 . f4 . a4 . d5 . a4 . f4 . a4 .
+bass:   f2 - - . f2 - c3 - f2 - - . a2 - c3 - | c3 - - . c3 - g3 - c3 - - . e3 - g3 - | a2 - - . a2 - e3 - a2 - - . c3 - e3 - | d3 - - . d3 - a3 - d3 - - . f3 - a3 -
+drums:  k . . h . . h . s . . h . . h . | k . . h . . h . s . . h . h h . | k . . h . . h . s . . h . . h . | k . . h . . h . s . . h . h h .
