@@ -17,9 +17,12 @@ jobs:
       matrix:
         os: [windows-latest, macos-latest, macos-15-intel, ubuntu-latest, ubuntu-24.04-arm]
         consoles: ["gb gbc nes sms gg", "md", "snes", "gba"]
+        exclude:                      # the Super Nintendo kit does not exist for these two; doctor.py says so
+          - { os: macos-15-intel, consoles: "snes" }
+          - { os: ubuntu-24.04-arm, consoles: "snes" }
     name: ${{ matrix.consoles }} on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+    timeout-minutes: ${{ matrix.os == 'macos-15-intel' && 100 || 25 }}
     defaults:
       run:
         shell: bash

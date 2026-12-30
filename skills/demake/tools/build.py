@@ -69,7 +69,7 @@ def sgdk(kind, files, includes, work, title, save, options):
     sh([tool("gcc"), *flags, "-c", root / "src/boot/rom_head.c", "-o", "head.o"], work); sh([tool("objcopy"), "-O", "binary", "head.o", "out/rom_head.bin"], work)
     sh([tool("gcc"), "-x", "assembler-with-cpp", "-Wa,--register-prefix-optional,--bitwise-or", *flags, "-c", "sega.s", "-o", "sega.o"], work)
     for f in files: said.append(sh([tool("gcc"), *flags, "-c", f.name, "-o", f.stem + ".o"], work))
-    sh([tool("gcc"), "-m68000", *([f"-B{root / 'bin'}"] if own else ["-fno-lto", "-fno-use-linker-plugin", "-static"]), "-n", "-T", root / "md.ld", "-nostdlib", "sega.o", *(f.stem + ".o" for f in files), root / "lib/libmd.a", root / "lib/libgcc.a", "-o", "game.elf", "-Wl,--gc-sections"], work)
+    sh([tool("gcc"), "-m68000", *([f"-B{root / 'bin'}"] if own else ["-fno-lto", "-fno-use-linker-plugin", "-static", "-Wl,--build-id=none"]), "-n", "-T", root / "md.ld", "-nostdlib", "sega.o", *(f.stem + ".o" for f in files), root / "lib/libmd.a", root / "lib/libgcc.a", "-o", "game.elf", "-Wl,--gc-sections"], work)
     sh([tool("objcopy"), "-O", "binary", "game.elf", "game.bin"], work); b = bytearray((work / "game.bin").read_bytes()); b += bytes(-len(b) % 131072)
     name = title.upper()[:48].ljust(48).encode("ascii", "replace"); b[0x110:0x120] = b"(C)DEMAKE       "; b[0x120:0x150] = name; b[0x150:0x180] = name; b[0x1a4:0x1a8] = struct.pack(">I", len(b) - 1)
     b[0x1b0:0x1bc] = b"RA\xf8\x20" + struct.pack(">2I", 0x200001, 0x203fff) if save else b" " * 12

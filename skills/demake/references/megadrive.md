@@ -16,4 +16,4 @@ The most comfortable of the consoles here after the GBA: a quick 16/32-bit proce
 - **Sound:** `beep.h` uses the simple tone chip. For recordings: `python tools/samples.py md jump.mp3 gen/md/jump.h jump`, then `Z80_loadDriver(Z80_DRIVER_XGM2, TRUE)` once and `XGM2_playPCM(jump, sizeof jump, SOUND_PCM_CH1)`. Three can sound at once. They are heard about two frames later. Only *music* needs the kit's own tool, which needs Java; `build.py` does not run it.
 - **Saving:** `SRAM_writeByte(i, v)` between `SRAM_enable()` and `SRAM_disable()`. `save.h` does it.
 - `u32` division is slow; `u16` is fine. Avoid floating point.
-- On a Mac or Linux you need your own `m68k-elf-gcc`. This has not been tried there.
+- On a Mac or Linux the kit has no compiler with it. Install one: `brew install m68k-elf-gcc`, or `sudo apt install gcc-m68k-linux-gnu`. `build.py` finds either. The ROM differs a little from one built on Windows, as the compiler is another version, so prove it again.

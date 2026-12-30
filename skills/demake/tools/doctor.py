@@ -16,6 +16,7 @@ KITS = {
     "sgdk": ("SGDK 2.11, about 51 MB", "https://github.com/Stephane-D/SGDK/releases/download/v2.11/sgdk211.7z"),
     "pvsneslib": ("PVSnesLib 4.8.0, about 14 MB", PV + {"windows": "windows", "mac": "darwin", "linux": "linux"}[OS] + "_release.zip"),
 }
+NO_SNES = OS == "mac" and not ARM or OS == "linux" and ARM       # its makers have no compiler for these: only for Macs with an Apple chip, and for Intel Linux
 CORES = {"windows": "windows/x86_64", "mac": "apple/osx/arm64" if ARM else "apple/osx/x86_64", "linux": "linux/aarch64" if ARM else "linux/x86_64"}[OS]
 END = {"windows": "dll", "mac": "dylib", "linux": "so"}[OS]
 SUFFIX = dict(gba=".gba", gb=".gb", gbc=".gbc", nes=".nes", sms=".sms", gg=".gg", md=".md", snes=".sfc")
@@ -66,8 +67,9 @@ def main():
             ("a C compiler for this computer (Zig, or cc)", build.zig() or "gba" not in names and program("CC", "cc", "gcc"), "Zig is one download: https://ziglang.org/download, or python -m pip install ziglang; ZIG can name the program if it is elsewhere" + ("" if "gba" not in names else " (the GBA needs Zig itself)"))]
     if "gba" in names: need += [("Rust", program("CARGO", "cargo"), "install from https://rustup.rs"), (f"Rust {CHANNEL}", CHANNEL in says("rustup", "toolchain", "list"), f"rustup toolchain install {CHANNEL} --component rust-src")]
     if "md" in names and OS != "windows": need.append(("m68k-elf-gcc (SGDK brings its own only for Windows)", program("M68K", build.m68k() + "gcc"), "brew install m68k-elf-gcc" if OS == "mac" else "sudo apt install gcc-m68k-linux-gnu, or a m68k-elf GCC; set SGDK_PREFIX if it is called something else"))
+    if "snes" in names and NO_SNES and not there(lambda: build.kit("pvsneslib")): need.append(("a Super Nintendo kit for this computer", False, "PVSnesLib is made only for Windows, Macs with an Apple chip, and Intel Linux. Choose another console, or build it from its source and set PVSNESLIB"))
     get = []
-    for k in dict.fromkeys(build.KIT_OF[SUFFIX[n]] for n in names if n != "gba"): get.append((KITS[k][0], lambda k=k: build.kit(k), KITS[k][1], HOME / k, k))
+    for k in dict.fromkeys(build.KIT_OF[SUFFIX[n]] for n in names if n != "gba" and not (n == "snes" and NO_SNES)): get.append((KITS[k][0], lambda k=k: build.kit(k), KITS[k][1], HOME / k, k))
     for c in dict.fromkeys(play.CONSOLES[SUFFIX[n]][0] for n in names): get.append((f"emulator core {c}, about 1 MB", lambda c=c: play.core_file(c), f"https://buildbot.libretro.com/nightly/{CORES}/latest/{c}_libretro.{END}.zip", HOME / "cores", None))
     missing = 0
     for name, ok, how in need: print(("ok       " if ok else "MISSING  ") + name + ("" if ok else f"  ->  {how}")); missing += not ok
