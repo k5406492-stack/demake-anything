@@ -1,5 +1,7 @@
 # Super Nintendo (PVSnesLib)
 
+The kit runs on Windows, on Macs with an Apple chip and on Intel Linux. There is none for Intel Macs or Linux on ARM; `doctor.py` says so.
+
 Lovely pictures, a weak C compiler. Keep the code plain and plan what goes to the screen.
 
 ## The frame

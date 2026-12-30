@@ -75,7 +75,9 @@ Paths in a racing game can't match exactly: every wall hit magnifies tiny differ
 
 ## Limits
 
-- Everything has been tested on Windows only. The tools are written for Mac and Linux too, but nobody has tried them there. On those, the Mega Drive needs a compiler that you install yourself.
+- The skill's small starting game is built and proved on Windows, Mac and Linux after every change to the skill. The example games were made on Windows.
+- Super Nintendo games cannot be made on a Mac with an Intel chip or on Linux on ARM: there is no kit for those.
+- On Mac and Linux, the Mega Drive needs a compiler that you install yourself: `brew install m68k-elf-gcc` or `sudo apt install gcc-m68k-linux-gnu`. On a Mac with an Intel chip, Homebrew builds it from source, which can take over an hour.
 - 3D and physics need the Game Boy Advance. The older consoles suit puzzles, arcade games and platformers.
 - The games have been tested in emulators, not on a real console.
 - Large 3D worlds, online play and games driven by a mouse need big cuts. The cut list tells you before any work starts.
