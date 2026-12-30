@@ -1,4 +1,4 @@
-//! Compiles the C rules for the GBA with Zig, and writes their structs and constants out in Rust, read from rules.h.
+//! Compiles the C rules and the music for the GBA with Zig, and writes their structs and constants out in Rust, read from rules.h.
 use std::{env, fs, process::Command};
 
 fn main() {
@@ -6,11 +6,21 @@ fn main() {
     let zig = env::var("ZIG").unwrap_or("zig".into());
     println!("cargo:rerun-if-changed=../rules");
     println!("cargo:rerun-if-env-changed=ZIG");
-    for file in fs::read_dir("../rules").unwrap().map(|f| f.unwrap().path()) {
+    let made = env::var("GEN").unwrap_or("../gen/gba".into());                   // where bake/music.py wrote the tunes
+    println!("cargo:rerun-if-env-changed=GEN");
+    for f in ["sound.c", "../common", &made] { println!("cargo:rerun-if-changed={f}"); }
+    let tunes = fs::read_to_string(format!("{made}/tune.h")).expect("no tunes yet: run python bake/music.py");
+    let mut functions = String::new();
+    for line in tunes.lines().filter_map(|l| l.strip_prefix("extern const tune_t ")) {
+        let name = line.trim_end_matches(';');
+        functions += &format!("unsafe extern \"C\" {{ static {name}: Tune; }}\npub fn {}() -> &'static Tune {{ unsafe {{ &{name} }} }}\n", name.strip_prefix("tune_").unwrap());
+    }
+    fs::write(format!("{out}/tunes.rs"), functions).unwrap();
+    for file in fs::read_dir("../rules").unwrap().map(|f| f.unwrap().path()).chain(["sound.c".into(), format!("{made}/tune.c").into()]) {
         let name = file.file_stem().unwrap().to_str().unwrap().to_string();
-        if !name.starts_with("rules") || file.extension().is_none_or(|e| e != "c") { continue; }
+        if !(name.starts_with("rules") || name == "sound" || name == "tune") || file.extension().is_none_or(|e| e != "c") { continue; }
         let object = format!("{out}/{name}.o");
-        let ok = Command::new(&zig).args(["cc", "-target", "thumb-freestanding-eabi", "-mcpu=arm7tdmi", "-O2", "-g0", "-ffreestanding", "-fno-sanitize=undefined", "-DCONSOLE_GBA", "-c"]).arg(&file).args(["-o", &object]).status().expect("Zig is missing: set ZIG to the program").success();
+        let ok = Command::new(&zig).args(["cc", "-target", "thumb-freestanding-eabi", "-mcpu=arm7tdmi", "-O2", "-g0", "-ffreestanding", "-fno-sanitize=undefined", "-DCONSOLE_GBA", "-I../rules", "-I../common", &format!("-I{made}"), "-c"]).arg(&file).args(["-o", &object]).status().expect("Zig is missing: set ZIG to the program").success();
         assert!(ok, "Zig could not compile {}", file.display());
         println!("cargo:rustc-link-arg={object}");
     }

@@ -49,6 +49,9 @@ jobs:
         if: matrix.consoles != 'gba'
         working-directory: game
         run: python bake/art.py
+      - name: Music
+        working-directory: game
+        run: python bake/music.py ${{ matrix.consoles }}
       - name: Build
         working-directory: game
         run: |
@@ -59,6 +62,9 @@ jobs:
         run: |
           python proof/prove.py --pc --runs 60
           python proof/prove.py
+      - name: Listen to every note
+        working-directory: game
+        run: python proof/music.py ${{ matrix.consoles }}
       - name: Break the rules on purpose
         working-directory: game
         run: python proof/mutants.py

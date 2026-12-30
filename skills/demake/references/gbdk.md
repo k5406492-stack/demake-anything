@@ -42,6 +42,8 @@ One kit builds all five, so one `gbdk/main.c` can serve them, with `#if defined(
 - Colour 0x0D upsets televisions. Black is 0x0F.
 - With a save, `build.py` makes the cartridge a mapper 2 board with a battery: the kit's own choice has no save memory. That board has two screens side by side, none below.
 - It cannot tell how far down the screen the drawing is, so `lines()` is 0. Watch for late frames, and test the fullest moments.
+- In a small function that picks a sound register by a number, `if (v == 0) ... else if (v == 1)` compiled to code that never took the first branch. Putting the 0 last, as the `else`, worked. When a register seems dead, read what the compiler made (`lcc -S`), and test the other order.
+- Low notes on the two pulse voices stay silent until their sweep is set to 0x0F.
 - The top and bottom 8 lines are hidden by many televisions. Keep words out of them.
 
 ## Master System and Game Gear

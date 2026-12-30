@@ -36,6 +36,8 @@ If something on screen never updates, this is why.
 
 `spcBoot()` first of all. Sounds are samples: `tools/samples.py snes jump.mp3 jump.h jump` packs them; `samples.brr()` does it from numbers. Load with `spcAllocateSoundRegion` and `spcSetSoundEntry`, play with `spcPlaySound(0)` (0 is the one loaded **last**), and call `spcProcess()` every frame.
 
+Music: `bake/music.py` writes each tune as an Impulse Tracker file with small instruments of its own, and `build.py` packs them with the kit's `smconv`. With `music.h`, call `music_open(bytes your sounds need)` in place of `spcBoot()`: the space for sounds must be set aside before a tune is loaded. The sound chip keeps its own time, 0.13 % ahead of the picture in our measurements, so do not count on a note for the timing of the game.
+
 ## Tests
 
 The emulator hides the console's memory, so `play.py` finds the telemetry in a saved state. It keeps saves in a file of its own, which `play.py` also looks after. Both are slower to run than on the other consoles.

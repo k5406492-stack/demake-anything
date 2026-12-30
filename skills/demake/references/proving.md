@@ -69,6 +69,14 @@ A game can pass every comparison and draw its board mirrored. It has happened. S
 
 Loudness and pitch can be right while the speed is wrong. If the original has recordings, compare the waves: `play.likeness("run.wav", "original.mp3", at)` says how long after `at` seconds the sound is heard, and how alike the two are. A frame `f` begins at `(f - 1) / 60` seconds.
 
+## Music, note by note
+
+`python proof/music.py` builds the game once for each voice of each tune, with the other voices silent, and measures every note in the recording: is it the right one (within 45 cents), and does it begin, and end, within 25 ms of its place? Then it plays the whole tune: are all voices in it, is it cut off anywhere, is a frame late? And it presses the button that makes a sound effect, over long notes, to see that the voice takes up its note again. Say which button with `--key`, if it is not the one for `ACT`.
+
+It was tested with planted faults: a note one step too high, a note three frames early or late, a missing drum, a tune one per cent slow, a voice that never comes back. It caught each. A note that follows the same note cannot be told apart from it, so its start is not measured.
+
+The recordings are in `out/music/<console>/`; `all.wav` is the one to give to the user. No program can say whether a tune is any good.
+
 ## Details that cost time
 
 - Input files hold one line per change: `120 A+LEFT`, `180 NONE`. Frame 1 is power-on. The same input always gives the same run.

@@ -59,8 +59,8 @@ You need Python 3.12 or newer with NumPy and Pillow. Each console also needs its
 2. **Console.** Compares what the game needs with what each console can do. You choose.
 3. **Cut list.** Shows what it will keep, fake and drop, and waits for your yes.
 4. **Rules.** Rebuilds them once, for every console, and tests them against the original on your computer.
-5. **Art and sound.** Turns them into what the hardware can show. 3D scenes become pre-rendered maps.
-6. **Game.** Builds it, plays it unattended, looks at its own screenshots and measures its sound.
+5. **Art, sound and music.** Turns them into what the hardware can show and play. 3D scenes become pre-rendered maps. A tune is written once, or taken from a MIDI file, and plays on every console.
+6. **Game.** Builds it, plays it unattended, looks at its own screenshots, and measures its sound and every note of its music.
 7. **Proof.** Runs the finished game against the original's own code and reports the numbers.
 
 ## Examples
@@ -77,7 +77,8 @@ Paths in a racing game can't match exactly: every wall hit magnifies tiny differ
 
 - The skill's small starting game is built and proved on Windows, Mac and Linux after every change to the skill. The example games were made on Windows.
 - Super Nintendo games cannot be made on a Mac with an Intel chip or on Linux on ARM: there is no kit for those.
-- On Mac and Linux, the Mega Drive needs a compiler that you install yourself: `brew install m68k-elf-gcc` or `sudo apt install gcc-m68k-linux-gnu`. On a Mac with an Intel chip, Homebrew builds it from source, which can take over an hour.
+- On Mac and Linux, the Mega Drive needs a compiler that you install yourself: `brew install m68k-elf-gcc` or `sudo apt install gcc-m68k-linux-gnu`. On a Mac with an Intel chip, Homebrew builds it from source, which took half an hour in our tests.
+- Music has four voices: melody, second voice, bass and drums. The skill checks that the notes are right and on time. Whether it sounds good is for you to judge.
 - 3D and physics need the Game Boy Advance. The older consoles suit puzzles, arcade games and platformers.
 - The games have been tested in emulators, not on a real console.
 - Large 3D worlds, online play and games driven by a mouse need big cuts. The cut list tells you before any work starts.

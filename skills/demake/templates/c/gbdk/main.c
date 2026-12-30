@@ -6,7 +6,7 @@
 #include "art.h"
 #include "telemetry.h"
 #include "save.h"
-#include "beep.h"
+#include "music.h"
 
 #if defined(CONSOLE_SMS) || defined(CONSOLE_GG)
 #define SEGA
@@ -50,7 +50,7 @@ void main(void) {
 #endif
     for (i = 0; i != MAX_HARDWARE_SPRITES; i++) hide_sprite(i);
     for (i = 0; i != 4; i++) { set_sprite_tile(i, i); set_sprite_prop(i, 0); }
-    beep_open(); boot(load_card(), SEED); save_card(); open_telemetry();
+    music_open(); boot(load_card(), SEED); save_card(); open_telemetry(); music_play(TUNE_EXAMPLE);
     SHOW_BKG; SHOW_SPRITES; DISPLAY_ON;
 #ifdef SEGA
     enable_interrupts();
@@ -75,7 +75,7 @@ void main(void) {
         /* 3. Sprites and sound. */
         for (i = 0; i != 4; i++) move_sprite(i, (u8)(game.x + FIELD_X + (i & 1 ? 8 : 0)) + DEVICE_SPRITE_PX_OFFSET_X, (u8)(game.y + FIELD_Y + (i & 2 ? 8 : 0)) + DEVICE_SPRITE_PX_OFFSET_Y);
         if (game.sound) beep(TONE(880), 12);
-        beep_tick();
+        beep_tick(); music_tick();
         if (unsaved) { unsaved = 0; save_card(); }
         if (changed) { changed = 0; unsaved = 1; }
         publish();

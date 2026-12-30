@@ -5,6 +5,7 @@
 #include "art.h"
 #include "telemetry.h"
 #include "save.h"
+#include "music.h"
 
 #define MAP_AT 0x6000
 #define SPRITES_AT 0x4000
@@ -22,14 +23,15 @@ static brrsamples blip;
 int main(void) {
     static u16 keys;
     static u8 held, last, unsaved;
-    spcBoot();                                                              /* the sound chip: takes a moment, so first */
+    music_open(sizeof(art_blip));                                           /* the sound chip: takes a moment, so first */
+    music_play(TUNE_EXAMPLE);
     setScreenOff();
     dmaCopyVram((u8 *)art_tiles, 0, sizeof(art_tiles)); dmaCopyVram((u8 *)art_map, MAP_AT, sizeof(art_map)); dmaCopyVram((u8 *)art_sprites, SPRITES_AT, sizeof(art_sprites));
     dmaCopyCGram((u8 *)art_palettes, 0, sizeof(art_palettes)); dmaCopyCGram((u8 *)art_hero_colours, 128, 32);
     oamInit(); oamInitGfxAttr(SPRITES_AT, OBJ_SIZE16_L32); oamClear(0, 0);
     setMode(BG_MODE1, 0); bgSetGfxPtr(0, 0); bgSetMapPtr(0, MAP_AT, SC_32x32); bgSetDisable(1); bgSetDisable(2);
     bgSetScroll(0, 0, 0xffff);                                              /* sprites sit one line lower than backgrounds */
-    spcAllocateSoundRegion((sizeof(art_blip) >> 8) + 1); spcSetSoundEntry(15, 8, 4, sizeof(art_blip), (u8 *)art_blip, &blip);     /* 4: 8,000 samples a second */
+    spcSetSoundEntry(15, 8, 4, sizeof(art_blip), (u8 *)art_blip, &blip);     /* 4: 8,000 samples a second */
     boot(load_card(), SEED); save_card(); open_telemetry(); shown = 0xffffffffUL;
     setScreenOn();
     while (1) {
@@ -46,7 +48,7 @@ int main(void) {
         if (shown != game.score) { shown = game.score; number(shown); }
         oamSet(0, FIELD_X + game.x, FIELD_Y + game.y, 3, 0, 0, 0, 0); oamSetEx(0, OBJ_SMALL, OBJ_SHOW);      /* the first number goes up by 4 for each sprite */
         if (game.sound) spcPlaySound(0);
-        spcProcess();
+        music_tick();
         if (unsaved) { unsaved = 0; save_card(); }
         if (changed) { changed = 0; unsaved = 1; }
         publish();

@@ -24,15 +24,15 @@ def main():
     (o.folder / "bake").mkdir(); copy("c/proof")
     if o.rust: copy("gba"); copy("sim"); copy("extras", "gba/extras"); (o.folder / "proof/player.c").unlink(); swap("proof/prove.py", "LAYOUT, SAVES = None, True", 'LAYOUT, SAVES = "tick held pressed x y score", False')
     else:
-        copy("c/rules")
+        copy("c/rules"); copy("c/common"); copy("c/music"); shutil.copy(TEMPLATES / "c/bake/music.py", o.folder / "bake")
         if "gba" in names:
             copy("gba"); copy("extras", "gba/extras"); copy("c/gba"); (o.folder / "gba/src/telemetry.rs").unlink(); swap("gba/Cargo.toml", 'sim = { path = "../sim" }\n', "")
         if names != ["gba"]:
-            copy("c/common"); shutil.copy(TEMPLATES / "c/bake/art.py", o.folder / "bake")
+            shutil.copy(TEMPLATES / "c/bake/art.py", o.folder / "bake")
             for f in sorted({FOLDER[n] for n in names} - {"gba"}): copy("c/" + f)
     shutil.copy(TEMPLATES / "c/make.py", o.folder); swap("make.py", "CONSOLES = []", f"CONSOLES = {names!r}")
     (o.folder / "LICENSES.txt").write_text("What this game is made from, whose it is, and under which licence. Hand it over with the ROM: most licences ask for that.\n\nThe original:\n  (name, link, commit)\n  (its copyright line and the full text of its licence)\n\nFonts, art and sound that did not come with it:\n\nThe ROM contains parts of its building kit: " + ", ".join(dict.fromkeys(KIT[n] for n in names)) + ".\n", newline="\n")
-    print(f"{o.folder} is ready. Next, in it:" + ("\n  python bake/art.py          pictures" if names != ["gba"] else "") + "\n  python make.py              ROMs, in out/\n  python proof/prove.py       plays them all and checks them")
+    print(f"{o.folder} is ready. Next, in it:" + ("\n  python bake/art.py          pictures" if names != ["gba"] else "") + ("" if o.rust else "\n  python bake/music.py        music") + "\n  python make.py              ROMs, in out/\n  python proof/prove.py       plays them all and checks them")
 
 
 if __name__ == "__main__": main()

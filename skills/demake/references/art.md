@@ -50,7 +50,25 @@ Put both games in the same state and set the pictures side by side. For a web pa
 
 Beeps and short effects: `common/beep.h` plays tones on each console's own chip; the SNES plays samples, packed by `tools/samples.py`, which also turns recordings into samples for the Mega Drive. Write each effect as a short list of (pitch, frames) and step through it once a frame. Check them with `play.listen`: see `proving.md`.
 
-On the GBA:
+### Music
+
+Write a tune once, in `music/NAME.txt`, and `python bake/music.py` turns it into data for every console. The game plays it with `common/music.h`:
+
+```c
+music_open();                       /* once, in place of beep_open() */
+music_play(TUNE_NAME);
+beep_tick(); music_tick();          /* every frame, after this frame's beep() */
+```
+
+- `python tools/tune.py --help` explains the file: a line for each voice, a word for each step. The starter's `music/example.txt` is a tune to copy from. Delete it when you have your own.
+- `python tools/tune.py check music/NAME.txt` says how long it is, how many bytes it takes, and which notes a console has to move by an octave.
+- `python tools/tune.py import song.mid music/NAME.txt` makes one from a MIDI file. `--parts` lists what is in it; `--lead 3 --second 1 --bass 4` picks the parts. It keeps one note at a time for each voice, so look its choice over. Many songs need a cut to the best 16 or 32 bars.
+- `beep()` borrows the second voice for a moment, except on the Mega Drive and the Super Nintendo. So give `second` the part that is missed least.
+- Measured on the Game Boy, the Master System and the Mega Drive, the player takes 1 to 6 % of a frame on average, and up to 12 % when all four voices change at once.
+- On the GBA, call `sound::open()`, `sound::play(sound::name())`, `sound::beep(880, 12)` and `sound::tick()` from Rust. Recorded sounds can play at the same time; open agb's mixer first.
+- The Rust-only GBA starter has no music.
+
+### Recorded sounds on the GBA
 
 - Mono WAV at the mixer's rate: 18,157 Hz suits most games.
 - If the original makes its sounds in code, run that code to record them. The synth usually works in Node as it is.

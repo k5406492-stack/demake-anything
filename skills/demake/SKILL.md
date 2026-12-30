@@ -56,6 +56,7 @@ Ask before you install or download anything; `doctor.py --fetch` then gets the k
 
 ```
 python bake/art.py          pictures (not needed for the GBA)
+python bake/music.py        music, from music/*.txt
 python make.py              ROMs, in out/
 python proof/prove.py       plays them all and checks them
 ```
@@ -80,6 +81,8 @@ This loop takes seconds, so be thorough now.
 
 Read `references/art.md`. Look at every result as an image before going on.
 
+Music is one text file for all consoles, `music/*.txt`; `python tools/tune.py --help` explains it, and `tune.py import` makes one from a MIDI file. A MIDI file of somebody's song is still their song: check its licence like any other file.
+
 ## 7. The game
 
 Read the console's page first. Then grow the starter bit by bit: build, run, look.
@@ -101,6 +104,7 @@ Read `references/proving.md`. On the ROMs you hand over, not on test builds:
 - **Load:** the busiest frame.
 - **The pictures**, by program where you can and by eye.
 - **The sound**, by `play.listen` and, where the original has recordings, `play.likeness`.
+- **The music**, note by note, by `proof/music.py`. Give the user the recordings from `out/music/`.
 - **Mutants:** break the rules on purpose. Each break must be caught.
 
 Then run it once more with a `--seed` you have not used before. New seeds find what the first ones missed.

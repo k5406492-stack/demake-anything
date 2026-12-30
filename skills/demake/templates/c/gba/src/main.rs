@@ -7,6 +7,7 @@ extern crate alloc;
 #[macro_use]
 mod files;
 mod rules;
+mod sound;
 mod text;
 
 use agb::{
@@ -29,6 +30,8 @@ fn main(mut gba: agb::Gba) -> ! {
     let saved = card.as_mut().and_then(|c| c.read(0).ok());
     rules::boot(saved.as_ref().map(rules::kept).as_ref());
     let mut unsaved = true;
+    sound::open();
+    sound::play(sound::example());
 
     let mut gfx = gba.graphics.get();
     gfx.set_background_palette_colour(0, 0, Rgb15(0x2483));
@@ -42,6 +45,8 @@ fn main(mut gba: agb::Gba) -> ! {
         let bits = |on: &dyn Fn(Button) -> bool| [(Button::Up, rules::UP), (Button::Right, rules::RIGHT), (Button::Down, rules::DOWN), (Button::Left, rules::LEFT), (Button::A, rules::ACT), (Button::Start, rules::START_)].iter().map(|&(b, bit)| if on(b) { bit } else { 0 }).sum();
         rules::step(bits(&|b| keys.is_pressed(b)), bits(&|b| keys.is_just_pressed(b)));
         let game = rules::game();
+        if game.sound != 0 { sound::beep(880, 12); }
+        sound::tick();
 
         let mut frame = gfx.frame();
         text.write(&mut frame, X, 8, "SCORE ");

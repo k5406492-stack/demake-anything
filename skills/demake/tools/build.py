@@ -104,11 +104,14 @@ def snes(kind, files, includes, work, title, save, options):
     head = (dev / "include/hdr.asm.in").read_text(); size = 8
     for k, v in dict(HIROMDEF="", FASTROMDEF=".DEFINE FASTROM 1", ROMTITLE=title.upper()[:21].ljust(21), CARTRIDGETYPE="02" if save else "00", ROMSIZE="08", SRAMSIZE="03" if save else "00", COUNTRY="01", LICENSEECODE="00", VERSION="00", ROMBANKS=str(size), ROMBANKSIZE="8000", ROMMODE="LOROM", ROMSPEED="FASTROM").items(): head = head.replace(f"@{k}@", v)
     (work / "hdr.asm").write_text(head); objects = []
+    tunes = [f.name for f in files if f.suffix == ".it"]; files = [f for f in files if f.suffix != ".it"]
+    if tunes: said.append(sh([dev / f"tools/smconv{end}", "-s", "-o", "soundbank", "-b", "5", *tunes], work))
     for f in files:
         s = f.stem
         said.append(sh([dev / f"bin/816-tcc{end}", f"-I{root / 'pvsneslib/include'}", f"-I{dev / 'include'}", "-I.", *(f"-I{i}" for i in includes), "-DCONSOLE_SNES", *options, "-Wall", "-c", f.name, "-F", "-o", s + ".ps"], work))
         sh([dev / f"tools/816-opt{end}", "-i", s + ".ps", "-o", s + ".asp"], work); shifts(work / (s + ".asp")); sh([dev / f"tools/constify{end}", f.name, s + ".asp", s + ".asm"], work); objects.append(s)
     zeros([work / (s + ".asm") for s in objects])
+    if tunes: objects.append("soundbank")
     for s in objects + ["hdr"]: sh([dev / f"bin/wla-65816{end}", "-d", "-s", "-x", "-o", s + ".obj", s + ".asm"], work)
     (work / "linkfile").write_text("[objects]\n" + "\n".join([*(s + ".obj" for s in objects), "hdr.obj", *(str(p) for p in sorted(lib.glob("*.obj")))]) + "\n")
     said.append(sh([dev / f"bin/wlalink{end}", "-d", "-s", "-A", "-c", "-L", lib, "linkfile", "game.sfc"], work)); return (work / "game.sfc").read_bytes(), "\n".join(l for s in said for l in s.splitlines() if "warn" in l.lower() and "DUPLICATE" not in l.upper())
